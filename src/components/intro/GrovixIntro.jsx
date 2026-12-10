@@ -1,8 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 
-// Development toggle: set to true so user can review the animation on every refresh
-const SHOW_INTRO_ALWAYS = true;
+// Play the introduction once per browser session. Replaying it on every
+// navigation makes the production site feel blocked and delays the content.
+const SHOW_INTRO_ALWAYS = false;
 
 const kickerWords = ['PRACTICAL', 'DIGITAL', 'SYSTEMS', 'FOR', 'GROWING', 'BUSINESSES'];
 const weLetters = ['W', 'E'];
@@ -664,7 +665,10 @@ const GrovixIntro = ({ cardFrameRef, liveSiteRef, onComplete }) => {
       );
     });
 
-    return () => ctx.revert();
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      ctx.revert();
+    };
   }, [cardFrameRef, liveSiteRef, onComplete, isMobile]);
 
   // Skip Handler

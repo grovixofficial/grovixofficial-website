@@ -1,234 +1,146 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Mail } from '../common/Icons';
+import { useGSAP } from '@gsap/react';
+import { drawLandscape, drawPixelWordmark } from '../hero/pixelLandscape';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const navigation = [
+  { label: 'Services', href: '#services' },
+  { label: 'Solutions', href: '#problem' },
+  { label: 'Work', href: '#work' },
+  { label: 'Approach', href: '#approach' },
+  { label: 'About', href: '#about' },
+];
+
+const columnTitle = 'text-sm font-semibold text-ink';
+const columnLink = 'link-line text-[15px] text-muted transition-colors duration-200 hover:text-ink';
 
 const Footer = ({ onOpenContact }) => {
   const footerRef = useRef(null);
-  const wordmarkRef = useRef(null);
-  const lettersRef = useRef([]);
+  const skyRef = useRef(null);
+  const markRef = useRef(null);
+  const hillsRef = useRef(null);
 
-  useEffect(() => {
-    const letters = lettersRef.current.filter(Boolean);
-    if (!letters.length || !wordmarkRef.current) return;
+  // The page closes on a strip of generated pixel hills at night. The wordmark
+  // stands behind them and rises like the moon as the footer arrives; its dot
+  // is the moon. Three stacked canvases: sky, wordmark, hills.
+  useGSAP(
+    () => {
+      const horizon = 0.7;
+      const draw = () => {
+        const box = skyRef.current.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const width = box.width < 700 ? 360 : 720;
+        const height = Math.round((width * box.height) / box.width);
+        const shared = { width, height, horizon, theme: 'night', seed: 9 };
+        drawLandscape(skyRef.current, { ...shared, layer: 'sky' });
+        drawLandscape(hillsRef.current, { ...shared, layer: 'hills' });
+        drawPixelWordmark(markRef.current, { width, height, baseline: horizon - 0.15 });
+      };
+      draw();
+      // The letters need the display font; redraw once it is in.
+      document.fonts?.load("800 64px 'Outfit Variable'").then(draw);
+      const media = window.matchMedia('(min-width: 700px)');
+      media.addEventListener('change', draw);
 
-    // Set initial hidden state
-    gsap.set(letters, { yPercent: 110, opacity: 0 });
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          markRef.current,
+          { yPercent: 46 },
+          {
+            yPercent: 0,
+            ease: 'none',
+            scrollTrigger: { trigger: skyRef.current.parentElement, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
+          }
+        );
+      });
 
-    // Fires exactly when the GROVIX wordmark div enters the bottom of the viewport
-    gsap.to(letters, {
-      yPercent: 0,
-      opacity: 1,
-      duration: 1.1,
-      ease: 'power4.out',
-      stagger: 0.08,
-      scrollTrigger: {
-        trigger: wordmarkRef.current,
-        start: 'top bottom',
-        toggleActions: 'play none none none',
-      },
-    });
-  }, []);
+      // The scene has depth: sky, wordmark and hills shift by different
+      // amounts as the pointer crosses it.
+      const strip = skyRef.current.parentElement;
+      mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+        const markX = gsap.quickTo(markRef.current, 'x', { duration: 0.9, ease: 'power3' });
+        const hillsX = gsap.quickTo(hillsRef.current, 'x', { duration: 0.9, ease: 'power3' });
+        gsap.set(hillsRef.current, { scale: 1.04 });
+        const onMove = (e) => {
+          const shift = e.clientX / window.innerWidth - 0.5;
+          markX(shift * -28);
+          hillsX(shift * 22);
+        };
+        const onLeave = () => {
+          markX(0);
+          hillsX(0);
+        };
+        strip.addEventListener('pointermove', onMove);
+        strip.addEventListener('pointerleave', onLeave);
+        return () => {
+          strip.removeEventListener('pointermove', onMove);
+          strip.removeEventListener('pointerleave', onLeave);
+        };
+      });
 
-  // Wave-lift hover: hovered letter stroke turns blue + lifts, neighbors ripple
-  const handleLetterEnter = (i) => {
-    lettersRef.current.forEach((el, j) => {
-      if (!el) return;
-      const dist = Math.abs(j - i);
-      if (dist === 0) {
-        gsap.to(el, { y: -18, WebkitTextStroke: '2px rgba(59,102,245,0.9)', duration: 0.32, ease: 'power3.out', overwrite: 'auto' });
-      } else if (dist === 1) {
-        gsap.to(el, { y: -9,  WebkitTextStroke: '1.5px rgba(255,255,255,0.25)', duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
-      } else if (dist === 2) {
-        gsap.to(el, { y: -4,  WebkitTextStroke: '1.5px rgba(255,255,255,0.14)', duration: 0.4,  ease: 'power3.out', overwrite: 'auto' });
-      }
-    });
-  };
-
-  const handleLetterLeave = () => {
-    lettersRef.current.forEach((el) => {
-      if (!el) return;
-      gsap.to(el, { y: 0, WebkitTextStroke: '1.5px rgba(255,255,255,0.09)', duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
-    });
-  };
+      return () => media.removeEventListener('change', draw);
+    },
+    { scope: footerRef }
+  );
 
   return (
-    <footer
-      ref={footerRef}
-      className="bg-[#0D1117] text-slate-300 border-t border-white/10 pt-20 pb-12 relative overflow-hidden"
-    >
-      {/* Background Architectural Mark */}
-      <div className="absolute right-0 bottom-0 pointer-events-none opacity-[0.03] translate-x-12 translate-y-12 select-none">
-        <svg width="400" height="400" viewBox="0 0 200 200" fill="none">
-          <circle cx="100" cy="100" r="80" stroke="#FFFFFF" strokeWidth="8" />
-          <line x1="100" y1="20" x2="100" y2="100" stroke="#FFFFFF" strokeWidth="8" />
-          <line x1="100" y1="100" x2="180" y2="100" stroke="#FFFFFF" strokeWidth="8" />
-          <circle cx="140" cy="60" r="14" fill="#2F4FD2" />
-        </svg>
+    <footer ref={footerRef} data-surface="dark" className="surface-dark relative z-10 overflow-hidden">
+      <div className="container-page grid grid-cols-1 gap-12 border-t border-line py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-20">
+        <p className="max-w-[24ch] font-display text-2xl font-medium leading-snug tracking-[-0.015em] text-ink sm:col-span-2 lg:col-span-6">
+          AI systems, automation and custom software for growing businesses.
+        </p>
+
+        <div className="lg:col-span-3">
+          <h2 className={columnTitle}>Company</h2>
+          <ul className="mt-4 space-y-2.5">
+            {navigation.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className={columnLink}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-3">
+          <h2 className={columnTitle}>Contact</h2>
+          <ul className="mt-4 space-y-2.5">
+            <li>
+              <a href="mailto:grovixoffical@gmail.com" className={columnLink}>
+                grovixoffical@gmail.com
+              </a>
+            </li>
+            <li>
+              <a href="tel:+919875003040" className={columnLink}>
+                +91 98750 03040
+              </a>
+            </li>
+            <li>
+              <button type="button" onClick={onOpenContact} className={`${columnLink} text-left`}>
+                Let's talk
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-white/10">
-          
-          {/* Brand Info Column */}
-          <div className="md:col-span-5 flex flex-col justify-between">
-            <div>
-              <a href="#" className="inline-block group mb-4">
-                <div className="flex items-baseline">
-                  <span className="font-extrabold text-white text-2xl tracking-tight font-heading">
-                    grovix
-                  </span>
-                </div>
-                <div className="text-[11px] font-mono font-semibold text-slate-400 tracking-wider lowercase mt-1">
-                  business systems &amp; automation
-                </div>
-              </a>
+      <div className="container-page flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 text-sm text-muted">
+        <span>&copy; {new Date().getFullYear()} Grovix. All rights reserved.</span>
+        <a href="#" className="link-line text-ink">
+          Back to top
+        </a>
+      </div>
 
-              <p className="text-sm text-slate-400 max-w-sm mt-3 leading-relaxed font-body">
-                Grovix builds automation, AI systems and custom software that turn complex business processes into simple digital workflows.
-              </p>
-
-              <div className="mt-6 flex items-center gap-2 text-xs font-mono text-slate-400">
-                <span className="w-2 h-2 rounded-full bg-[#2F4FD2] animate-pulse" />
-                <span>Private &bull; Enterprise-Ready &bull; Scalable</span>
-              </div>
-            </div>
-
-            {/* Direct Contact from Business Card */}
-            <div className="mt-8 space-y-2">
-              <div className="text-[11px] font-mono text-slate-500 uppercase tracking-widest mb-1.5">
-                Direct Contact
-              </div>
-              <div>
-                <a
-                  href="mailto:grovixoffical@gmail.com"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#3B66F5] transition-colors font-mono"
-                >
-                  <Mail className="w-4 h-4 text-[#3B66F5]" />
-                  <span>grovixoffical@gmail.com</span>
-                </a>
-              </div>
-              <div>
-                <a
-                  href="tel:+919875003040"
-                  className="inline-flex items-center gap-2 text-xs font-mono text-slate-300 hover:text-white transition-colors"
-                >
-                  <span className="text-slate-500">Mo.</span>
-                  <span>+91 98750 03040</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Capabilities Column */}
-          <div className="md:col-span-4">
-            <div className="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">
-              Core Capabilities
-            </div>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-slate-400">
-              <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  Business Automation &amp; Workflows
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  WhatsApp Business Automation
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  AI Automation &amp; Document OCR
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  Custom ERP &amp; CRM Systems
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  SAP &amp; API System Integrations
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  Operational Business Dashboards
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Navigation Column */}
-          <div className="md:col-span-3">
-            <div className="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">
-              Navigation
-            </div>
-            <ul className="space-y-3 text-sm text-slate-400">
-              <li><a href="#services" className="hover:text-white transition-colors">Services</a></li>
-              <li><a href="#work" className="hover:text-white transition-colors">Work</a></li>
-              <li><a href="#approach" className="hover:text-white transition-colors">About</a></li>
-              <li>
-                <button
-                  onClick={onOpenContact}
-                  className="hover:text-[#3B66F5] transition-colors text-left cursor-pointer flex items-center gap-1.5"
-                >
-                  <span>Contact</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </li>
-            </ul>
-          </div>
-
-        </div>
-
-        {/* Massive GROVIX Brand Wordmark — Liquid Fill Hover */}
-        <div ref={wordmarkRef} className="relative mt-10 mb-0 select-none -ml-1">
-          <div
-            className="flex items-end font-extrabold font-heading uppercase leading-none"
-            style={{
-              fontSize: 'clamp(72px, 16vw, 220px)',
-              letterSpacing: '-0.03em',
-            }}
-          >
-            {'GROVIX'.split('').map((letter, i) => (
-              <div
-                key={i}
-                className="overflow-hidden cursor-default"
-                onMouseEnter={() => handleLetterEnter(i)}
-                onMouseLeave={handleLetterLeave}
-              >
-                <span
-                  ref={(el) => (lettersRef.current[i] = el)}
-                  className="inline-block"
-                  style={{
-                    color: 'transparent',
-                    WebkitTextStroke: '1.5px rgba(255,255,255,0.09)',
-                    willChange: 'transform',
-                  }}
-                >
-                  {letter}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom Copyright & Legal */}
-        <div className="pt-5 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-slate-500 border-t border-white/[0.06]">
-          <div>
-            &copy; {new Date().getFullYear()} Grovix. All rights reserved.
-          </div>
-          <div className="flex items-center gap-6">
-            <span className="text-slate-400">grovixoffical@gmail.com</span>
-            <span className="text-slate-700">&bull;</span>
-            <a href="#about" className="hover:text-slate-300 transition-colors">Privacy Policy</a>
-            <span className="text-slate-700">&bull;</span>
-            <a href="#about" className="hover:text-slate-300 transition-colors">Terms of Service</a>
-          </div>
-        </div>
+      {/* Sky, wordmark and hills, back to front. The strip is interactive, so it takes pointer events. */}
+      <div aria-hidden="true" className="relative h-[clamp(230px,37vw,540px)] overflow-hidden">
+        {[skyRef, markRef, hillsRef].map((ref, i) => (
+          <canvas key={i} ref={ref} className="absolute inset-0 h-full w-full" style={{ imageRendering: 'pixelated' }} />
+        ))}
       </div>
     </footer>
   );

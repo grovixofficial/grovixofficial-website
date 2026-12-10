@@ -1,30 +1,77 @@
-import React, { useState, useEffect } from 'react';
-import { X, Send, CheckCircle2, AlertCircle, Loader2 } from '../common/Icons';
+import React, { useEffect, useRef, useState } from 'react';
+import { CircleAlert, CircleCheck, LoaderCircle, X } from 'lucide-react';
 import { submitToGoogleSheet } from '../../utils/submitToGoogleSheet';
 import { GOOGLE_SHEETS_URL } from '../../config/sheetConfig';
 
+const TOPICS = [
+  { value: 'Business Automation', label: 'Business Automation' },
+  { value: 'WhatsApp Automation', label: 'WhatsApp Automation' },
+  { value: 'AI Automation & OCR', label: 'AI Automation & Document OCR' },
+  { value: 'ERP & CRM Software', label: 'Custom ERP & CRM Software' },
+  { value: 'SAP Business One (SAP B1) & API Integrations', label: 'SAP Business One (SAP B1) & API Integrations' },
+  { value: 'Custom Web / Mobile Application', label: 'Custom Web or Mobile Application' },
+];
+
+const DEFAULT_TOPIC = TOPICS[0].value;
+
+const Field = ({ id, label, error, children }) => (
+  <div className="flex flex-col gap-2">
+    <label htmlFor={id} className="text-sm font-medium text-ink">
+      {label}
+    </label>
+    {children}
+    {error && (
+      <p id={`${id}-error`} className="text-sm text-danger">
+        {error}
+      </p>
+    )}
+  </div>
+);
+
 const ContactModal = ({ isOpen, onClose }) => {
-  const [topic, setTopic] = useState('Business Automation');
+  const [topic, setTopic] = useState(DEFAULT_TOPIC);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   // Status: 'idle' | 'success' | 'unconfigured' | 'error'
   const [submitStatus, setSubmitStatus] = useState('idle');
   const [statusMessage, setStatusMessage] = useState('');
   const [lastSubmission, setLastSubmission] = useState(null);
 
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  closeRef.current = () => {
+    if (submitStatus === 'success') handleReset();
+    onClose();
+  };
+
+  // While open: freeze the page, move focus into the dialog, close on Escape,
+  // and hand focus back to whatever opened it.
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        handleModalClose();
-      }
+    if (!isOpen) return undefined;
+
+    const opener = document.activeElement;
+    const html = document.documentElement;
+    const prevOverflow = html.style.overflow;
+    html.style.overflow = 'hidden';
+    window.__lenis?.stop();
+    dialogRef.current?.focus();
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeRef.current();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, submitStatus]);
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      html.style.overflow = prevOverflow;
+      window.__lenis?.start();
+      window.removeEventListener('keydown', onKeyDown);
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -34,38 +81,35 @@ const ContactModal = ({ isOpen, onClose }) => {
     const trimmedEmail = email.trim();
     const trimmedMessage = message.trim();
 
-    // 1. Name validation (Required)
     if (!trimmedName) {
-      errs.name = 'Please provide your name or company.';
+      errs.name = 'Please enter your name or company.';
     } else if (trimmedName.length < 2) {
       errs.name = 'Name must be at least 2 characters.';
     }
 
-    // 2. Email validation (Required & must contain '@' and domain)
     if (!trimmedEmail) {
-      errs.email = 'Please provide your work email.';
-    } else if (!trimmedEmail.includes('@')) {
-      errs.email = 'Email address must contain "@" (e.g. name@company.com).';
+      errs.email = 'Please enter your work email.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      errs.email = 'Please enter a valid work email (e.g. name@company.com).';
+      errs.email = 'Please enter a valid email, for example name@company.com.';
     }
 
-    // 3. Topic validation (Required)
     if (!topic || !topic.trim()) {
-      errs.topic = 'Please select your primary interest.';
+      errs.topic = 'Please choose what you are interested in.';
     }
 
-    // 4. Bottleneck / Message validation (All fields required)
     if (!trimmedMessage) {
       errs.message = 'Please describe your current bottleneck or requirements.';
     } else if (trimmedMessage.length < 5) {
-      errs.message = 'Please provide at least 5 characters describing your bottleneck.';
+      errs.message = 'Please add a little more detail.';
     }
 
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
+  const clearError = (key) => {
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: null }));
+  };
 
   const handleEmailFallback = () => {
     const mailtoUrl = `mailto:grovixoffical@gmail.com?subject=${encodeURIComponent(
@@ -80,9 +124,7 @@ const ContactModal = ({ isOpen, onClose }) => {
     e.preventDefault();
     if (!validate()) return;
 
-    // Check if Google Sheet URL is configured
     const isConfigured = Boolean(GOOGLE_SHEETS_URL && GOOGLE_SHEETS_URL.trim() !== '');
-
     if (!isConfigured) {
       setSubmitStatus('unconfigured');
       return;
@@ -92,330 +134,206 @@ const ContactModal = ({ isOpen, onClose }) => {
     setStatusMessage('');
 
     try {
-      const response = await submitToGoogleSheet({
-        name,
-        email,
-        topic,
-        message,
-      });
-
+      const response = await submitToGoogleSheet({ name, email, topic, message });
       setIsSubmitting(false);
 
       if (response.success) {
-        setLastSubmission({
-          name,
-          email,
-          topic,
-          message,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        });
+        setLastSubmission({ name, email, topic, message });
         setSubmitStatus('success');
       } else {
         setSubmitStatus('error');
-        setStatusMessage(
-          response.message || 'Unable to sync with Google Sheet. Please check connection or use email fallback.'
-        );
+        setStatusMessage(response.message || 'We could not send your message.');
       }
     } catch (err) {
       setIsSubmitting(false);
       setSubmitStatus('error');
-      setStatusMessage('Unexpected error submitting form. You can send your brief via direct email.');
+      setStatusMessage('Something went wrong while sending your message.');
     }
   };
 
-  const handleReset = () => {
+  function handleReset() {
     setName('');
     setEmail('');
     setMessage('');
-    setTopic('Business Automation');
+    setTopic(DEFAULT_TOPIC);
     setErrors({});
     setSubmitStatus('idle');
     setStatusMessage('');
-  };
+  }
 
-  const handleModalClose = () => {
-    if (submitStatus === 'success') {
-      handleReset();
-    }
-    onClose();
-  };
+  const handleModalClose = () => closeRef.current();
+
+  const invalidField = (key) => (errors[key] ? 'border-danger' : '');
 
   return (
     <div
       onClick={handleModalClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#111418]/70 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6"
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contact-title"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg rounded-2xl bg-white border border-[#E5E1D8] p-6 sm:p-8 shadow-2xl overflow-hidden"
+        data-lenis-prevent
+        className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-line bg-page p-6 focus:outline-none sm:rounded-2xl sm:p-8"
       >
         <button
+          type="button"
           onClick={handleModalClose}
-          className="absolute top-5 right-5 p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-          aria-label="Close dialog"
+          className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:text-ink"
+          aria-label="Close"
         >
-          <X className="w-5 h-5" />
+          <X className="h-5 w-5" strokeWidth={2} />
         </button>
 
         {submitStatus === 'idle' || submitStatus === 'error' ? (
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#2F4FD2]">
-                / LET'S TALK
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Google Sheet Synced
-              </span>
-            </div>
-
-            <h3 className="text-2xl font-bold text-[#111418] tracking-tight font-heading mb-2">
-              Automate your business workflows.
-            </h3>
-            <p className="text-sm text-slate-500 font-body mb-6">
-              Fill in your project brief. Submissions are instantly stored in our operations sheet and reviewed within one business day.
+            <h2 id="contact-title" className="pr-10 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+              Tell us what you want to automate.
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">
+              Share a few details and we will reply within one business day.
             </p>
 
             {submitStatus === 'error' && (
-              <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-body flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <p className="font-semibold">{statusMessage || 'Could not connect to Google Sheet.'}</p>
-                  <p className="mt-1 text-amber-700">
-                    You can retry or{' '}
-                    <button
-                      type="button"
-                      onClick={handleEmailFallback}
-                      className="underline font-semibold hover:text-amber-950 cursor-pointer"
-                    >
-                      send directly via email
-                    </button>
-                    .
-                  </p>
-                </div>
+              <div
+                role="alert"
+                className="mt-5 flex items-start gap-3 rounded-lg border border-danger/40 bg-danger/5 p-3.5 text-sm text-ink"
+              >
+                <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" strokeWidth={2} aria-hidden="true" />
+                <p>
+                  {statusMessage || 'We could not send your message.'} Please try again, or{' '}
+                  <button type="button" onClick={handleEmailFallback} className="font-semibold underline">
+                    send it by email
+                  </button>
+                  .
+                </p>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <div>
-                <label className="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                  <span>
-                    Primary Interest <span className="text-red-500">*</span>
-                  </span>
-                </label>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+              <Field id="contact-topic" label="Primary interest" error={errors.topic}>
                 <select
+                  id="contact-topic"
                   value={topic}
                   onChange={(e) => {
                     setTopic(e.target.value);
-                    if (errors.topic) setErrors((prev) => ({ ...prev, topic: null }));
+                    clearError('topic');
                   }}
                   disabled={isSubmitting}
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-[#111418] focus:outline-none focus:border-[#2F4FD2] focus:ring-1 focus:ring-[#2F4FD2]/20 disabled:opacity-60"
+                  className={`field ${invalidField('topic')}`}
                 >
-                  <option value="Business Automation">Business Automation</option>
-                  <option value="WhatsApp Automation">WhatsApp Automation</option>
-                  <option value="AI Automation & OCR">AI Automation &amp; Document OCR</option>
-                  <option value="ERP & CRM Software">Custom ERP &amp; CRM Software</option>
-                  <option value="SAP & API Integrations">SAP &amp; API Integrations</option>
-                  <option value="Custom Web / Mobile Application">Custom Web or Mobile Application</option>
+                  {TOPICS.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
                 </select>
-                {errors.topic && (
-                  <p className="text-xs text-red-500 font-mono mt-1">{errors.topic}</p>
-                )}
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                  <span>
-                    Your Name / Company <span className="text-red-500">*</span>
-                  </span>
-                </label>
+              <Field id="contact-name" label="Your name / company" error={errors.name}>
                 <input
+                  id="contact-name"
                   type="text"
-                  placeholder="e.g. Rahul Sharma • Apex Engineering"
+                  autoComplete="name"
+                  placeholder="Rahul Sharma, Apex Engineering"
                   value={name}
                   disabled={isSubmitting}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
                   onChange={(e) => {
                     setName(e.target.value);
-                    if (errors.name) setErrors((prev) => ({ ...prev, name: null }));
+                    clearError('name');
                   }}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 border ${
-                    errors.name ? 'border-red-400 bg-red-50/20' : 'border-slate-200'
-                  } text-sm text-[#111418] focus:outline-none focus:border-[#2F4FD2] focus:ring-1 focus:ring-[#2F4FD2]/20 disabled:opacity-60`}
+                  className={`field ${invalidField('name')}`}
                 />
-                {errors.name && (
-                  <p className="text-xs text-red-500 font-mono mt-1">{errors.name}</p>
-                )}
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                  <span>
-                    Work Email <span className="text-red-500">*</span>
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-400 lowercase">must include @</span>
-                </label>
+              <Field id="contact-email" label="Work email" error={errors.email}>
                 <input
+                  id="contact-email"
                   type="email"
+                  autoComplete="email"
                   placeholder="name@company.com"
                   value={email}
                   disabled={isSubmitting}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'contact-email-error' : undefined}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    if (errors.email) setErrors((prev) => ({ ...prev, email: null }));
+                    clearError('email');
                   }}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 border ${
-                    errors.email ? 'border-red-400 bg-red-50/20' : 'border-slate-200'
-                  } text-sm text-[#111418] focus:outline-none focus:border-[#2F4FD2] focus:ring-1 focus:ring-[#2F4FD2]/20 disabled:opacity-60`}
+                  className={`field ${invalidField('email')}`}
                 />
-                {errors.email && (
-                  <p className="text-xs text-red-500 font-mono mt-1">{errors.email}</p>
-                )}
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                  <span>
-                    Describe Your Current Bottleneck <span className="text-red-500">*</span>
-                  </span>
-                </label>
+              <Field id="contact-message" label="Describe your current bottleneck" error={errors.message}>
                 <textarea
-                  rows="3"
-                  placeholder="Describe what takes the most manual effort in your day-to-day operations..."
+                  id="contact-message"
+                  rows="4"
+                  placeholder="What takes the most manual effort in your day-to-day operations?"
                   value={message}
                   disabled={isSubmitting}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'contact-message-error' : undefined}
                   onChange={(e) => {
                     setMessage(e.target.value);
-                    if (errors.message) setErrors((prev) => ({ ...prev, message: null }));
+                    clearError('message');
                   }}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 border ${
-                    errors.message ? 'border-red-400 bg-red-50/20' : 'border-slate-200'
-                  } text-sm text-[#111418] focus:outline-none focus:border-[#2F4FD2] focus:ring-1 focus:ring-[#2F4FD2]/20 resize-none disabled:opacity-60`}
+                  className={`field resize-none ${invalidField('message')}`}
                 />
-                {errors.message && (
-                  <p className="text-xs text-red-500 font-mono mt-1">{errors.message}</p>
-                )}
-              </div>
+              </Field>
 
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-4 rounded-xl bg-[#111418] hover:bg-[#1C2026] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all shadow-md active:scale-[0.98] cursor-pointer mt-2 disabled:opacity-85"
-              >
+              <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full disabled:opacity-80">
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 text-[#2F4FD2]" />
-                    <span>Recording to Google Sheets...</span>
+                    <LoaderCircle className="h-4 w-4 animate-spin" strokeWidth={2} aria-hidden="true" />
+                    Sending
                   </>
                 ) : (
-                  <>
-                    <span>Send to Engineering</span>
-                    <Send className="w-4 h-4 text-[#2F4FD2]" />
-                  </>
+                  'Send message'
                 )}
               </button>
             </form>
           </div>
         ) : submitStatus === 'unconfigured' ? (
-          /* Notice shown if user clicks submit before providing their Google Sheets Web App URL */
-          <div className="py-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 mx-auto">
-              <AlertCircle className="w-7 h-7" />
-            </div>
-
-            <span className="text-xs font-mono font-semibold uppercase tracking-widest text-amber-600 block">
-              / GOOGLE SHEETS SETUP PENDING
-            </span>
-
-            <h4 className="text-xl font-bold text-[#111418] font-heading">
-              Ready to connect your spreadsheet
-            </h4>
-
-            <p className="text-sm text-slate-600 font-body max-w-sm mx-auto leading-relaxed">
-              The Google Sheets integration is built in! To start recording responses directly, add your Apps Script URL to <code className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#2F4FD2]">.env</code> or <code className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-[#2F4FD2]">sheetConfig.js</code>.
+          <div className="py-4">
+            <CircleAlert className="h-9 w-9 text-accent-ink" strokeWidth={1.75} aria-hidden="true" />
+            <h2 id="contact-title" className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+              The form is not available right now.
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">
+              Your details are still here. You can send them to us by email instead.
             </p>
-
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs font-mono text-slate-600 space-y-1">
-              <p className="font-semibold text-slate-800">Quick Guide:</p>
-              <p>1. Open Google Sheet &gt; Extensions &gt; Apps Script</p>
-              <p>2. Paste code from <span className="text-[#2F4FD2]">GOOGLE_SHEETS_SETUP.md</span></p>
-              <p>3. Deploy as Web App &amp; paste URL in <span className="text-[#2F4FD2]">.env</span></p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-              <button
-                onClick={handleEmailFallback}
-                className="flex-1 py-3 px-4 rounded-xl bg-[#2F4FD2] hover:bg-[#233FA8] text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>Send via Email Now</span>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={handleEmailFallback} className="btn btn-primary">
+                Send by email
               </button>
-              <button
-                onClick={() => setSubmitStatus('idle')}
-                className="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-mono font-semibold text-slate-700 uppercase cursor-pointer"
-              >
-                Back to Form
+              <button type="button" onClick={() => setSubmitStatus('idle')} className="btn btn-secondary">
+                Back to the form
               </button>
             </div>
           </div>
         ) : (
-          /* Success Screen */
-          <div className="py-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-[#EEF2FF] border border-[#D1DDFF] flex items-center justify-center text-[#2F4FD2] mx-auto shadow-sm">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-
-            <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#2F4FD2] block">
-              / INQUIRY LOGGED TO SHEET
-            </span>
-
-            <h4 className="text-2xl font-bold text-[#111418] font-heading">
-              Inquiry recorded successfully
-            </h4>
-
-            <p className="text-sm text-slate-600 font-body max-w-sm mx-auto leading-relaxed">
-              Thank you, <span className="font-bold text-[#111418]">{lastSubmission?.name || name}</span>. Your brief has been synced with our operations spreadsheet. Our engineering team reviews all briefs within one business day.
+          <div className="py-4">
+            <CircleCheck className="h-9 w-9 text-accent-ink" strokeWidth={1.75} aria-hidden="true" />
+            <h2 id="contact-title" className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+              Thanks, we have your message.
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">
+              {lastSubmission?.name ? `${lastSubmission.name}, we` : 'We'} will reply to{' '}
+              <span className="font-medium text-ink">{lastSubmission?.email}</span> within one business day about{' '}
+              {lastSubmission?.topic}.
             </p>
-
-            {lastSubmission && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs font-mono space-y-1.5 max-w-sm mx-auto">
-                <div className="flex justify-between text-slate-500">
-                  <span>Topic:</span>
-                  <span className="font-semibold text-slate-800">{lastSubmission.topic}</span>
-                </div>
-                <div className="flex justify-between text-slate-500">
-                  <span>Contact:</span>
-                  <span className="font-semibold text-slate-800">{lastSubmission.email}</span>
-                </div>
-                <div className="flex justify-between text-slate-500">
-                  <span>Time Logged:</span>
-                  <span className="text-emerald-700 font-semibold">{lastSubmission.timestamp}</span>
-                </div>
-              </div>
-            )}
-
-            <div className="pt-2 flex flex-col sm:flex-row gap-2.5 justify-center">
-              <button
-                onClick={handleModalClose}
-                className="px-6 py-3 rounded-xl bg-[#111418] hover:bg-[#1C2026] text-xs font-mono font-bold text-white uppercase active:scale-[0.98] cursor-pointer"
-              >
-                Done &amp; Close
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={handleModalClose} className="btn btn-primary">
+                Done
               </button>
-              <button
-                onClick={handleReset}
-                className="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-mono font-semibold text-slate-700 uppercase active:scale-[0.98] cursor-pointer"
-              >
-                Send Another Brief
-              </button>
-            </div>
-
-            <div className="pt-1">
-              <button
-                onClick={handleEmailFallback}
-                className="text-[11px] font-mono text-slate-400 hover:text-slate-600 underline cursor-pointer"
-              >
-                Want to open an email draft too?
+              <button type="button" onClick={handleReset} className="btn btn-secondary">
+                Send another
               </button>
             </div>
           </div>

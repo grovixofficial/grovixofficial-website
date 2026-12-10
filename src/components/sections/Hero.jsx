@@ -1,422 +1,335 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, ArrowDown, Activity, Cpu, Database, Network } from '../common/Icons';
-import { handleAnchorClick } from '../../utils/scrollToSection';
+import { useGSAP } from '@gsap/react';
+import { ArrowUpRight, MousePointer2 } from 'lucide-react';
+import { createPixelMark } from '../hero/pixelMark';
+import DeskScene, { SCREEN } from '../hero/DeskScene';
+import markSprite from '../../assets/grovix-mark-sprite.png';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const Hero = ({ onOpenContact }) => {
-  const containerRef = useRef(null);
-  const headlineRef = useRef(null);
-  const subtextRef = useRef(null);
-  const ctaRef = useRef(null);
-  const visualRef = useRef(null);
-  const throughputRef = useRef(null);
+const clamp01 = (n) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
-  const pathIn1Ref = useRef(null);
-  const pathIn2Ref = useRef(null);
-  const pathOut1Ref = useRef(null);
-  const pathOut2Ref = useRef(null);
+// Pointers that share the screen once the wordmark is up: the team and the AI
+// working in the same system.
+const cursors = [
+  { label: 'Accounts', left: '23%', top: '33%', dx: 52, dy: 30, time: 4.2 },
+  { label: 'Dispatch', left: '71%', top: '27%', dx: -44, dy: 46, time: 5.1 },
+  { label: 'Grovix AI', left: '63%', top: '67%', dx: -66, dy: -34, time: 3.6, ai: true },
+];
 
-  const packetIn1Ref = useRef(null);
-  const packetIn2Ref = useRef(null);
-  const packetOut1Ref = useRef(null);
-  const packetOut2Ref = useRef(null);
+/**
+ * Hero, in one pinned scroll:
+ *   1. the Grovix mark assembles out of pixels under the headline
+ *   2. the copy leaves, the mark lifts, then breaks apart into the wordmark
+ *   3. the whole screen pulls back and turns out to be a display on a desk
+ */
+const Hero = ({ onOpenContact, ready = true }) => {
+  const sectionRef = useRef(null);
+  const screenRef = useRef(null);
+  const worldRef = useRef(null);
+  const canvasRef = useRef(null);
+  const copyRef = useRef(null);
+  const glareRef = useRef(null);
+  const followRef = useRef(null);
+  const scrimRef = useRef(null);
+  const introRef = useRef(null);
+  const followOn = useRef(false);
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const screen = screenRef.current;
+      const world = worldRef.current;
+      const scene = createPixelMark(canvasRef.current);
 
-      // Staggered upward entrance
-      tl.fromTo(
-        '.hero-line',
-        { y: 80, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1.1, stagger: 0.12, delay: 0.2 }
-      )
-      .fromTo(
-        subtextRef.current,
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8 },
-        '-=0.5'
-      )
-      .fromTo(
-        ctaRef.current,
-        { y: 25, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7 },
-        '-=0.4'
-      )
-      .fromTo(
-        visualRef.current,
-        { scale: 0.94, opacity: 0, y: 40 },
-        { scale: 1, opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' },
-        '-=0.8'
+      const measure = () => {
+        scene.resize();
+        scene.setTopLimit(copyRef.current.offsetTop + copyRef.current.offsetHeight + 18);
+        scene.render(0);
+      };
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(section);
+      observer.observe(copyRef.current);
+
+      const loaded = scene.load(markSprite).then(measure);
+
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          motion: '(prefers-reduced-motion: no-preference)',
+          still: '(prefers-reduced-motion: reduce)',
+          fine: '(hover: hover) and (pointer: fine)',
+        },
+        (context) => {
+          // Reduced motion: the finished mark under the headline, nothing else.
+          if (context.conditions.still) {
+            scene.state.build = 1;
+            loaded.then(() => scene.render(0));
+            return undefined;
+          }
+
+          const cam = { z: 0 };
+          const pointer = { inside: false };
+
+          // Draw only while the hero is on screen.
+          let running = false;
+          const tick = (_time, deltaTime) => {
+            scene.render(deltaTime / 1000);
+            const active = pointer.inside && scene.state.scatter > 0.7 && cam.z < 0.1;
+            if (active !== followOn.current) {
+              followOn.current = active;
+              screen.style.cursor = active ? 'pointer' : '';
+              gsap.to(followRef.current, { autoAlpha: active ? 1 : 0, scale: active ? 1 : 0.7, duration: 0.25 });
+            }
+          };
+          const visibility = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting && !running) {
+              gsap.ticker.add(tick);
+              running = true;
+            } else if (!entry.isIntersecting && running) {
+              gsap.ticker.remove(tick);
+              running = false;
+            }
+          });
+          visibility.observe(section);
+
+          // Pointer: pixels move out of the way, and a label follows the
+          // pointer while the wordmark is on screen.
+          let removePointer = () => {};
+          if (context.conditions.fine) {
+            const followX = gsap.quickTo(followRef.current, 'x', { duration: 0.35, ease: 'power3' });
+            const followY = gsap.quickTo(followRef.current, 'y', { duration: 0.35, ease: 'power3' });
+            const onMove = (e) => {
+              const box = section.getBoundingClientRect();
+              pointer.inside = true;
+              followX(e.clientX - box.left);
+              followY(e.clientY - box.top);
+              if (cam.z < 0.01) scene.setPointer(e.clientX - box.left, e.clientY - box.top);
+              else scene.clearPointer();
+            };
+            const onLeave = () => {
+              pointer.inside = false;
+              scene.clearPointer();
+            };
+            section.addEventListener('pointermove', onMove);
+            section.addEventListener('pointerleave', onLeave);
+            removePointer = () => {
+              section.removeEventListener('pointermove', onMove);
+              section.removeEventListener('pointerleave', onLeave);
+            };
+          }
+
+          // Entrance: headline rises, the mark gathers from loose pixels.
+          gsap.set('.hero-title', { yPercent: 108 });
+          gsap.set('[data-hero]', { autoAlpha: 0, y: 22 });
+          const intro = gsap
+            .timeline({ paused: true })
+            .to('.hero-title', { yPercent: 0, duration: 1.1, ease: 'power4.out' }, 0.1)
+            .to('[data-hero]', { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0.5)
+            .to(scene.state, { build: 1, duration: 2.6, ease: 'power1.inOut' }, 0.2);
+          introRef.current = intro;
+          loaded.then(() => {
+            if (readyRef.current) intro.play();
+          });
+
+          // The idle cursors drift on their own loops.
+          gsap.utils.toArray('.hero-cursor-drift').forEach((el, i) => {
+            gsap.to(el, {
+              x: cursors[i].dx,
+              y: cursors[i].dy,
+              duration: cursors[i].time,
+              ease: 'sine.inOut',
+              yoyo: true,
+              repeat: -1,
+            });
+          });
+
+          // Camera pull-back. The screen layer shrinks while the room behind it
+          // shrinks at the same rate, so the two stay locked together.
+          const applyCam = () => {
+            const s = SCREEN ** cam.z;
+            const y = -section.offsetHeight * 0.04 * clamp01((cam.z - 1) / 0.3);
+            screen.style.transform = `translate3d(0, ${y}px, 0) scale(${s})`;
+            screen.style.borderRadius = `${(7 * clamp01(cam.z * 3)) / s}px`;
+            world.style.transform = `translate3d(0, ${y}px, 0) scale(${s / SCREEN})`;
+            world.style.visibility = cam.z > 0.002 ? 'visible' : 'hidden';
+            glareRef.current.style.opacity = clamp01(cam.z) * 0.6;
+            scrimRef.current.style.opacity = clamp01(cam.z * 2.5);
+          };
+
+          gsap
+            .timeline({
+              defaults: { ease: 'none' },
+              scrollTrigger: {
+                trigger: section,
+                start: 'top top',
+                end: '+=420%',
+                pin: true,
+                scrub: 0.6,
+                anticipatePin: 1,
+              },
+            })
+            .to(copyRef.current, { autoAlpha: 0, y: -70, duration: 1.3, ease: 'power1.in' }, 0)
+            .to(scene.state, { lift: 1, duration: 1.9, ease: 'power1.inOut' }, 0.1)
+            .to(scene.state, { scatter: 1, duration: 1.7 }, 2.3)
+            .fromTo('.hero-letter', { yPercent: 118 }, { yPercent: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07 }, 3.0)
+            .fromTo('.hero-cursor', { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.35, stagger: 0.15 }, 3.8)
+            .to(cam, { z: 1, duration: 3.4, ease: 'power1.inOut', onUpdate: applyCam }, 4.9)
+            .to('.hero-cursor', { autoAlpha: 0, duration: 0.35 }, 6.1)
+            .to('.hero-wordmark', { autoAlpha: 0, duration: 0.5 }, 6.4)
+            .fromTo('.hero-statement', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 6.8)
+            .to(cam, { z: 1.32, duration: 1.7, onUpdate: applyCam }, 8.3);
+
+          return () => {
+            visibility.disconnect();
+            removePointer();
+            if (running) gsap.ticker.remove(tick);
+            introRef.current = null;
+            followOn.current = false;
+            screen.style.cssText = '';
+            world.style.cssText = '';
+            glareRef.current.style.opacity = '';
+            scrimRef.current.style.opacity = '';
+          };
+        }
       );
 
-      // Subtle float animation on nodes
-      gsap.to('.network-node', {
-        y: 'random(-5, 5)',
-        x: 'random(-3, 3)',
-        duration: 'random(3, 5)',
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: 0.2,
-      });
+      return () => observer.disconnect();
+    },
+    { scope: sectionRef }
+  );
 
-      // Pulse flow on connectors
-      const pulseTween = gsap.to('.signal-pulse', {
-        strokeDashoffset: -120,
-        duration: 3,
-        repeat: -1,
-        ease: 'linear',
-      });
+  useEffect(() => {
+    if (ready) introRef.current?.play();
+  }, [ready]);
 
-      // Glowing Data Packets travelling through conduits
-      const pIn1 = pathIn1Ref.current;
-      const pIn2 = pathIn2Ref.current;
-      const pOut1 = pathOut1Ref.current;
-      const pOut2 = pathOut2Ref.current;
-
-      const lenIn1 = pIn1?.getTotalLength?.() || 150;
-      const lenIn2 = pIn2?.getTotalLength?.() || 150;
-      const lenOut1 = pOut1?.getTotalLength?.() || 150;
-      const lenOut2 = pOut2?.getTotalLength?.() || 150;
-
-      const packetProgress = { val: 0 };
-      const packetTl = gsap.timeline({ repeat: -1 });
-
-      packetTl.to(packetProgress, {
-        val: 1,
-        duration: 2.4,
-        ease: 'none',
-        onUpdate: () => {
-          const t = packetProgress.val;
-          if (pIn1 && packetIn1Ref.current) {
-            const pt = pIn1.getPointAtLength(t * lenIn1);
-            packetIn1Ref.current.setAttribute('cx', pt.x);
-            packetIn1Ref.current.setAttribute('cy', pt.y);
-          }
-          if (pIn2 && packetIn2Ref.current) {
-            const pt = pIn2.getPointAtLength(t * lenIn2);
-            packetIn2Ref.current.setAttribute('cx', pt.x);
-            packetIn2Ref.current.setAttribute('cy', pt.y);
-          }
-          if (pOut1 && packetOut1Ref.current) {
-            const pt = pOut1.getPointAtLength(t * lenOut1);
-            packetOut1Ref.current.setAttribute('cx', pt.x);
-            packetOut1Ref.current.setAttribute('cy', pt.y);
-          }
-          if (pOut2 && packetOut2Ref.current) {
-            const pt = pOut2.getPointAtLength(t * lenOut2);
-            packetOut2Ref.current.setAttribute('cx', pt.x);
-            packetOut2Ref.current.setAttribute('cy', pt.y);
-          }
-        },
-      });
-
-      // 3D SCROLL PARALLAX, TILT, AND SCROLL VELOCITY PACKET ACCELERATION
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: 'top top',
-        end: 'bottom top',
-        onUpdate: (self) => {
-          const p = self.progress;
-          const velocity = Math.abs(self.getVelocity());
-
-          // 3D Parallax & Perspective Tilt
-          if (visualRef.current) {
-            gsap.to(visualRef.current, {
-              rotateX: -14 * p,
-              rotateY: 10 * p,
-              y: -50 * p,
-              scale: 1 - 0.04 * p,
-              boxShadow: `0 ${20 + 35 * p}px ${50 + 40 * p}px -10px rgba(47, 79, 210, ${0.08 + 0.16 * p})`,
-              duration: 0.35,
-              ease: 'power2.out',
-              overwrite: 'auto',
-            });
-          }
-
-          // Accelerate data packet stream with scroll velocity!
-          const speedMultiplier = Math.min(6.5, 1 + velocity / 180);
-          gsap.to(packetTl, {
-            timeScale: speedMultiplier,
-            duration: 0.15,
-            overwrite: 'auto',
-          });
-
-          // Accelerate connector dash flow
-          gsap.to(pulseTween, {
-            timeScale: speedMultiplier,
-            duration: 0.15,
-            overwrite: 'auto',
-          });
-
-          // Dynamic throughput telemetry readout
-          if (throughputRef.current) {
-            const liveThroughput = Math.round(85 + velocity * 0.45);
-            throughputRef.current.textContent = `Throughput: ${liveThroughput} msg/s`;
-          }
-        },
-        onScrubComplete: () => {
-          // Decelerate smoothly back to idle baseline speed
-          gsap.to(packetTl, { timeScale: 1, duration: 0.8, ease: 'power2.out' });
-          gsap.to(pulseTween, { timeScale: 1, duration: 0.8, ease: 'power2.out' });
-          if (throughputRef.current) {
-            throughputRef.current.textContent = 'Avg. Latency < 85ms';
-          }
-        },
-      });
-
-      // Interactive mouse 3D tilt on hover
-      const card = visualRef.current;
-      if (card) {
-        const handleMouseMove = (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width - 0.5;
-          const y = (e.clientY - rect.top) / rect.height - 0.5;
-          gsap.to(card, {
-            rotateY: x * 14,
-            rotateX: -y * 14,
-            duration: 0.5,
-            ease: 'power2.out',
-          });
-        };
-
-        const handleMouseLeave = () => {
-          gsap.to(card, {
-            rotateY: 0,
-            rotateX: 0,
-            duration: 0.8,
-            ease: 'power2.out',
-          });
-        };
-
-        card.addEventListener('mousemove', handleMouseMove);
-        card.addEventListener('mouseleave', handleMouseLeave);
-      }
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
+  // While the wordmark is up, a click anywhere on the screen goes to the work.
+  const handleScreenClick = () => {
+    if (!followOn.current) return;
+    const target = document.querySelector('#work');
+    if (window.__lenis) window.__lenis.scrollTo(target, { offset: -72 });
+    else target?.scrollIntoView();
+  };
 
   return (
     <section
-      ref={containerRef}
-      className="relative min-h-[calc(100vh-46px)] flex flex-col justify-center pt-20 sm:pt-24 pb-8 md:pb-12 overflow-hidden bg-[#F5F4EF] border-b border-black/[0.06]"
+      ref={sectionRef}
       id="home"
+      data-surface="dark"
+      data-header="clear"
+      className="surface-dark relative h-[100svh] min-h-[600px] overflow-hidden"
     >
-      {/* Background Architectural Grid Lines */}
-      <div className="absolute inset-0 grovix-grid-bg opacity-35 pointer-events-none -z-10" />
+      {/* The room. Hidden until the camera starts to pull back. */}
+      <div
+        ref={worldRef}
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute -inset-[30%] will-change-transform"
+      >
+        <DeskScene />
+      </div>
 
-      {/* Ambient Subtle Tech Mesh Glow (Strictly royal blue accents) */}
-      <div className="absolute top-12 left-1/4 w-[480px] h-[300px] bg-[#2F4FD2]/5 rounded-full blur-[140px] pointer-events-none -z-10" />
-      <div className="absolute top-24 right-1/4 w-[420px] h-[300px] bg-[#3B66F5]/4 rounded-full blur-[140px] pointer-events-none -z-10" />
+      {/* The screen: everything the hero shows before the pull-back. */}
+      <div
+        ref={screenRef}
+        onClick={handleScreenClick}
+        className="absolute inset-0 overflow-hidden bg-page will-change-transform"
+      >
+        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8">
-        {/* Top Editorial Label */}
-        <div className="mb-4 flex items-center gap-3">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-[#E5E1D8] text-[11px] font-mono font-semibold uppercase tracking-wider text-[#4A4840]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2F4FD2] animate-pulse" />
-            Practical Digital Systems &bull; Automation &bull; AI
-          </span>
-        </div>
-
-        {/* Editorial Grid: Left Typography, Right System Schematic */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 xl:gap-24 items-center">
-          {/* Main Statement */}
-          <div className="lg:col-span-7 pr-0 lg:pr-4">
-            <h1
-              ref={headlineRef}
-              className="text-[#111418] font-extrabold tracking-[-0.035em] leading-[1.05] font-heading select-none"
-              style={{ fontSize: 'clamp(2.2rem, 4.4vw, 4.35rem)' }}
-            >
-              <span className="block overflow-hidden pb-0.5">
-                <span className="hero-line block">Build smarter.</span>
-              </span>
-              <span className="block overflow-hidden pb-0.5">
-                <span className="hero-line block text-[#111418]">
-                  Automate <span className="text-[#2F4FD2]">better.</span>
-                </span>
-              </span>
-              <span className="block overflow-hidden pb-0.5">
-                <span className="hero-line block text-[#6D6B5F]">
-                  Grow faster.
-                </span>
-              </span>
+        <div
+          ref={copyRef}
+          className="container-page relative flex flex-col items-center pt-24 text-center sm:pt-28"
+        >
+          <div className="overflow-hidden pb-[0.12em]">
+            <h1 className="hero-title mx-auto max-w-[900px] font-display text-[2.4rem] font-semibold leading-[1.04] tracking-[-0.035em] text-ink sm:text-6xl xl:text-[4.25rem]">
+              AI that takes manual work off your team.
             </h1>
-
-            <p
-              ref={subtextRef}
-              className="mt-4 text-sm sm:text-base md:text-[17px] text-[#4A4840] font-normal leading-relaxed max-w-lg font-body"
-            >
-              Grovix builds automation, AI systems and custom software that turn complex business processes into simple digital workflows.
-            </p>
-
-            {/* CTAs (Prominently visible above the fold) */}
-            <div
-              ref={ctaRef}
-              className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3 pt-1"
-            >
-              <button
-                onClick={onOpenContact}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-[#111418] hover:bg-black text-white text-xs sm:text-sm font-semibold tracking-wider uppercase transition-all duration-200 shadow-[0_8px_20px_-4px_rgba(17,20,24,0.25)] hover:-translate-y-0.5 active:scale-[0.98] group cursor-pointer"
-              >
-                <span>Let's Talk</span>
-                <ArrowUpRight className="w-4 h-4 text-[#2F4FD2] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
-
-              <a
-                href="#services"
-                onClick={(e) => handleAnchorClick(e, '#services')}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-[#EFECE5] text-[#111418] text-xs sm:text-sm font-semibold border border-[#E5E1D8] transition-all duration-200 hover:border-[#DDD8CD] active:scale-[0.98] shadow-xs cursor-pointer group"
-              >
-                <span>Explore Services</span>
-                <ArrowDown className="w-4 h-4 text-[#6D6B5F] group-hover:translate-y-0.5 transition-transform" />
-              </a>
-            </div>
-
-            {/* Verified Operational Proof Points */}
-            <div className="mt-6 pt-4 border-t border-[#E5E1D8] flex flex-wrap items-center gap-y-2 gap-x-5 text-[11px] sm:text-xs font-mono text-[#6D6B5F]">
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2F4FD2]" />
-                <span className="text-[#111418] font-medium">Zero Manual Re-Entry</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#3B66F5]" />
-                <span className="text-[#111418] font-medium">14–21 Day Sprints</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2F4FD2]" />
-                <span className="text-[#111418] font-medium">100% Code & Data Ownership</span>
-              </div>
-            </div>
           </div>
-
-          {/* Right System Schematic Visual (3D Scroll Parallax & Perspective Container) */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end pl-0 lg:pl-4 xl:pl-8" style={{ perspective: '1200px' }}>
-            <div
-              ref={visualRef}
-              style={{ transformStyle: 'preserve-3d', transformPerspective: '1200px' }}
-              className="relative w-full max-w-[400px] aspect-[4/3.5] rounded-2xl bg-white border border-[#E5E1D8] shadow-[0_16px_48px_-12px_rgba(17,20,24,0.06)] p-5 flex flex-col justify-between overflow-hidden group select-none transition-shadow duration-300"
-            >
-              {/* Top Bar of Console */}
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-[#4A4840] font-semibold uppercase tracking-wider">
-                  <span className="w-2 h-2 rounded-full bg-[#2F4FD2] animate-ping" />
-                  <span>GROVIX WORKFLOW ENGINE</span>
-                </div>
-                <span className="font-mono text-[10px] text-[#2F4FD2] bg-[#EEF2FF] px-2 py-0.5 rounded-md font-semibold border border-[#2F4FD2]/30">
-                  SYSTEM ACTIVE
-                </span>
-              </div>
-
-              {/* Central SVG Network Graph */}
-              <div className="relative flex-1 py-3 flex items-center justify-center">
-                <svg className="w-full h-full" viewBox="0 0 380 240" fill="none">
-                  <defs>
-                    <filter id="packet-glow" x="-50%" y="-50%" width="200%" height="200%">
-                      <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-
-                  {/* Background grid lines */}
-                  <line x1="20" y1="120" x2="360" y2="120" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1="190" y1="20" x2="190" y2="220" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="3 3" />
-
-                  {/* Flow Connections with Conduit Paths */}
-                  <path
-                    ref={pathIn1Ref}
-                    d="M 60 70 Q 120 70 190 120"
-                    stroke="#CBD5E1"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                  />
-                  <path
-                    ref={pathIn2Ref}
-                    d="M 60 170 Q 120 170 190 120"
-                    stroke="#CBD5E1"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                  />
-                  <path
-                    ref={pathOut1Ref}
-                    d="M 190 120 Q 260 70 320 70"
-                    stroke="#2F4FD2"
-                    strokeWidth="2"
-                    strokeDasharray="6 6"
-                    className="signal-pulse"
-                  />
-                  <path
-                    ref={pathOut2Ref}
-                    d="M 190 120 Q 260 170 320 170"
-                    stroke="#3B66F5"
-                    strokeWidth="2"
-                    strokeDasharray="6 6"
-                    className="signal-pulse"
-                  />
-
-                  {/* Traveling Glowing Data Packets */}
-                  <circle ref={packetIn1Ref} r="4" fill="#2F4FD2" filter="url(#packet-glow)" />
-                  <circle ref={packetIn2Ref} r="4" fill="#3B66F5" filter="url(#packet-glow)" />
-                  <circle ref={packetOut1Ref} r="4.5" fill="#2F4FD2" filter="url(#packet-glow)" />
-                  <circle ref={packetOut2Ref} r="4.5" fill="#3B66F5" filter="url(#packet-glow)" />
-
-                  {/* Central Node */}
-                  <g className="network-node">
-                    <circle cx="190" cy="120" r="30" fill="#111418" />
-                    <circle cx="190" cy="120" r="38" stroke="#2F4FD2" strokeWidth="1.5" strokeOpacity="0.4" />
-                    <text x="190" y="116" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold">GROVIX</text>
-                    <text x="190" y="128" textAnchor="middle" fill="#2F4FD2" fontSize="8" fontFamily="JetBrains Mono">PIPELINE</text>
-                  </g>
-
-                  {/* Input Nodes */}
-                  <g className="network-node">
-                    <rect x="20" y="50" width="80" height="40" rx="8" fill="#FAF9F6" stroke="#E5E1D8" />
-                    <text x="60" y="68" textAnchor="middle" fill="#111418" fontSize="9" fontFamily="Plus Jakarta Sans" fontWeight="600">Manual Entry</text>
-                    <text x="60" y="80" textAnchor="middle" fill="#94A3B8" fontSize="8" fontFamily="JetBrains Mono">Spreadsheets</text>
-                  </g>
-                  <g className="network-node">
-                    <rect x="20" y="150" width="80" height="40" rx="8" fill="#FAF9F6" stroke="#E5E1D8" />
-                    <text x="60" y="168" textAnchor="middle" fill="#111418" fontSize="9" fontFamily="Plus Jakarta Sans" fontWeight="600">Legacy ERP</text>
-                    <text x="60" y="180" textAnchor="middle" fill="#94A3B8" fontSize="8" fontFamily="JetBrains Mono">Siloed Data</text>
-                  </g>
-
-                  {/* Output Nodes */}
-                  <g className="network-node">
-                    <rect x="280" y="50" width="80" height="40" rx="8" fill="#EEF2FF" stroke="#2F4FD2" strokeWidth="1.2" />
-                    <text x="320" y="68" textAnchor="middle" fill="#111418" fontSize="9" fontFamily="Plus Jakarta Sans" fontWeight="700">Auto Workflows</text>
-                    <text x="320" y="80" textAnchor="middle" fill="#2F4FD2" fontSize="8" fontFamily="JetBrains Mono">WhatsApp &bull; Cloud</text>
-                  </g>
-                  <g className="network-node">
-                    <rect x="280" y="150" width="80" height="40" rx="8" fill="#F0F4FF" stroke="#3B66F5" strokeWidth="1.2" />
-                    <text x="320" y="168" textAnchor="middle" fill="#111418" fontSize="9" fontFamily="Plus Jakarta Sans" fontWeight="700">Custom Portals</text>
-                    <text x="320" y="180" textAnchor="middle" fill="#3B66F5" fontSize="8" fontFamily="JetBrains Mono">Real-time Ops</text>
-                  </g>
-                </svg>
-              </div>
-
-              {/* Bottom Metrics Bar with dynamic Throughput */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono text-[#6D6B5F]">
-                <span className="flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-[#2F4FD2] animate-pulse" />
-                  <span ref={throughputRef} className="tabular-nums font-semibold text-[#111418]">
-                    Avg. Latency &lt; 85ms
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-[#2F4FD2] bg-[#EEF2FF] px-2 py-0.5 rounded font-mono font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2F4FD2] animate-ping" />
-                  STREAMING
-                </span>
-              </div>
-            </div>
+          <p data-hero className="lede mx-auto mt-4 max-w-[46ch] sm:mt-5">
+            Grovix builds AI workflows, WhatsApp automation and custom ERP software around the way your business
+            already runs.
+          </p>
+          <div data-hero className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
+            <button type="button" onClick={onOpenContact} className="btn btn-primary">
+              <span className="btn-roll">
+                <span>Let's talk</span>
+              </span>
+              <ArrowUpRight className="btn-arrow h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+            <a href="#work" className="btn btn-secondary">
+              <span className="btn-roll">
+                <span>See our work</span>
+              </span>
+            </a>
           </div>
         </div>
+
+        {/* Wordmark and the shared cursors */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
+          <div className="hero-wordmark absolute inset-0 grid place-items-center">
+            <div className="flex items-baseline overflow-hidden pb-[0.22em] font-display text-[clamp(4.5rem,15vw,12rem)] font-extrabold leading-none tracking-[-0.045em] text-ink">
+              {'grovix'.split('').map((letter, i) => (
+                <span key={i} className="hero-letter inline-block">
+                  {letter}
+                </span>
+              ))}
+              <span className="hero-letter ml-[0.07em] inline-flex h-[1em] items-end">
+                <span className="h-[0.2em] w-[0.2em] rounded-full bg-accent" />
+              </span>
+            </div>
+          </div>
+
+          {cursors.map((cursor) => (
+            <div key={cursor.label} className="hero-cursor invisible absolute" style={{ left: cursor.left, top: cursor.top }}>
+              <div className="hero-cursor-drift flex items-start">
+                <MousePointer2
+                  className={`h-4 w-4 ${cursor.ai ? 'fill-accent text-accent' : 'fill-ink text-ink'}`}
+                  strokeWidth={1.5}
+                />
+                <span
+                  className={`ml-1 mt-3 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    cursor.ai ? 'bg-accent text-on-accent' : 'bg-surface text-ink ring-1 ring-line'
+                  }`}
+                >
+                  {cursor.label}
+                </span>
+              </div>
+            </div>
+          ))}
+
+          <p className="hero-statement invisible absolute inset-0 grid place-items-center px-[10%] text-center font-display text-[clamp(2rem,5.4vw,4.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+            <span className="max-w-[17ch]">Your business shouldn't depend on repetitive work.</span>
+          </p>
+        </div>
+
+        {/* Light catching the glass once it reads as a display */}
+        <div
+          ref={glareRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0"
+          style={{ background: 'linear-gradient(118deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 32%, transparent 46%)' }}
+        />
+      </div>
+
+      {/* Keeps the header readable against the bright window */}
+      <div
+        ref={scrimRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-0"
+        style={{ background: 'linear-gradient(180deg, rgba(11,15,40,0.72) 0%, rgba(11,15,40,0) 100%)' }}
+      />
+
+      {/* Label that trails the pointer while the wordmark is showing */}
+      <div ref={followRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 z-10">
+        <span className="ml-4 mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-on-accent">
+          See our work
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+        </span>
       </div>
     </section>
   );

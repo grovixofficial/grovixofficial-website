@@ -1,60 +1,95 @@
-import React from 'react';
-import { ArrowUpRight, ArrowDown, Mail, ShieldCheck } from '../common/Icons';
-import { handleAnchorClick } from '../../utils/scrollToSection';
+import React, { useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { ArrowUpRight, Mail, Phone } from 'lucide-react';
+import Curve from '../common/Curve';
+
+gsap.registerPlugin(useGSAP);
 
 const CTASection = ({ onOpenContact }) => {
+  const sectionRef = useRef(null);
+  const lightRef = useRef(null);
+
+  // A soft cobalt light follows the pointer across the block.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+        const section = sectionRef.current;
+        const light = lightRef.current;
+        const x = gsap.quickTo(light, 'x', { duration: 0.7, ease: 'power3' });
+        const y = gsap.quickTo(light, 'y', { duration: 0.7, ease: 'power3' });
+        const onMove = (e) => {
+          const box = section.getBoundingClientRect();
+          x(e.clientX - box.left);
+          y(e.clientY - box.top);
+        };
+        const onEnter = () => gsap.to(light, { autoAlpha: 1, duration: 0.5 });
+        const onLeave = () => gsap.to(light, { autoAlpha: 0, duration: 0.5 });
+        section.addEventListener('pointermove', onMove);
+        section.addEventListener('pointerenter', onEnter);
+        section.addEventListener('pointerleave', onLeave);
+        return () => {
+          section.removeEventListener('pointermove', onMove);
+          section.removeEventListener('pointerenter', onEnter);
+          section.removeEventListener('pointerleave', onLeave);
+        };
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section className="py-28 md:py-36 bg-[#111418] text-white relative overflow-hidden">
-      {/* Background Architectural Grid */}
-      <div className="absolute inset-0 grovix-grid-dark opacity-35 pointer-events-none" />
-
-      {/* Ambient Lighting */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#2F4FD2]/18 rounded-full blur-[160px] pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto px-6 sm:px-8 text-center relative z-10">
-        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#3B66F5] text-[11px] font-mono font-semibold uppercase tracking-wider mb-6">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#2F4FD2] animate-pulse" />
-          Start Your Automation Journey
-        </span>
-
-        <h2 className="text-3xl sm:text-4xl lg:text-[52px] font-extrabold tracking-tight leading-[1.1] mb-6 font-heading text-white">
+    <section
+      ref={sectionRef}
+      id="contact"
+      data-surface="dark"
+      className="surface-dark relative z-10 pb-20 pt-24 lg:pb-28 lg:pt-36"
+    >
+      <Curve shape="dome" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          ref={lightRef}
+          className="invisible absolute left-0 top-0 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ background: 'radial-gradient(closest-side, rgb(var(--accent) / 0.22), rgb(var(--accent) / 0))' }}
+        />
+      </div>
+      <div className="container-page relative">
+        <h2
+          data-split
+          className="max-w-[14ch] font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl lg:text-7xl xl:text-8xl"
+        >
           Have a business process worth automating?
         </h2>
 
-        <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed font-body mb-9 font-normal">
-          Tell us what is slowing your business down. We'll help turn it into a practical digital system.
-        </p>
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <p data-reveal className="lede lg:col-span-6">
+            Tell us what is slowing your business down. The first 30-minute workflow review is free.
+          </p>
 
-        {/* Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-10">
-          <button
-            onClick={onOpenContact}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#2F4FD2] hover:bg-[#233FA8] text-white text-xs sm:text-sm font-semibold tracking-wider uppercase shadow-md shadow-[#2F4FD2]/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group cursor-pointer"
-          >
-            <span>Let's Talk</span>
-            <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </button>
+          <div data-reveal className="flex flex-col items-start gap-6 lg:col-span-5 lg:col-start-8">
+            <button type="button" onClick={onOpenContact} className="btn btn-primary h-14 px-8 text-base">
+              <span className="btn-roll">
+                <span>Let's talk</span>
+              </span>
+              <ArrowUpRight className="btn-arrow h-5 w-5" strokeWidth={2} aria-hidden="true" />
+            </button>
 
-          <a
-            href="#services"
-            onClick={(e) => handleAnchorClick(e, '#services')}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer group"
-          >
-            <span>Explore Services</span>
-            <ArrowDown className="w-4 h-4 text-slate-400 group-hover:translate-y-0.5 transition-transform" />
-          </a>
-        </div>
-
-        {/* Micro Guarantees */}
-        <div className="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-mono text-slate-400">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#3B66F5]" />
-            <span>Free 30-min workflow analysis</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Mail className="w-4 h-4 text-[#3B66F5]" />
-            <span>Direct contact: grovixoffical@gmail.com</span>
-          </span>
+            <ul className="space-y-2.5 text-[15px] text-ink">
+              <li>
+                <a href="mailto:grovixoffical@gmail.com" className="inline-flex items-center gap-2.5 hover:underline">
+                  <Mail className="h-4 w-4 shrink-0 text-accent-ink" strokeWidth={2} aria-hidden="true" />
+                  grovixoffical@gmail.com
+                </a>
+              </li>
+              <li>
+                <a href="tel:+919875003040" className="inline-flex items-center gap-2.5 hover:underline">
+                  <Phone className="h-4 w-4 shrink-0 text-accent-ink" strokeWidth={2} aria-hidden="true" />
+                  +91 98750 03040
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
