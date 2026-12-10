@@ -185,8 +185,9 @@ const LandingPage = () => {
 
   return (
     <div className="surface-light relative min-h-[100dvh] overflow-x-clip">
-      {/* Opening brand sequence, on every load. */}
-      <BrandIntro onComplete={handleIntroComplete} />
+      {/* Opening brand sequence, on every load. Left out of the static copy
+          the build prerenders, where it would only cover the content. */}
+      {typeof window !== 'undefined' && <BrandIntro onComplete={handleIntroComplete} />}
 
       <a href="#main-content" className="skip-link">
         Skip to main content

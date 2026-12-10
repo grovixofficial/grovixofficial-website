@@ -1,7 +1,81 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { SITE_URL } from './site.config.js'
+
+const today = new Date().toISOString().slice(0, 10)
+
+const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE_URL}/</loc>
+    <lastmod>${today}</lastmod>
+  </url>
+</urlset>
+`
+
+// Plain-text summary for AI assistants (llmstxt.org). Keep it in step with the
+// copy on the page: it should say nothing the site does not say.
+const llms = `# Grovix
+
+> Grovix builds AI workflows, WhatsApp automation and custom ERP and CRM software for small and medium-sized businesses, connected to the tools they already use: Tally, SAP Business One (SAP B1), spreadsheets and email.
+
+Website: ${SITE_URL}/
+Email: grovixoffical@gmail.com
+Phone: +91 98750 03040
+
+## Services
+
+- AI Automation: document OCR, invoice extraction and email parsing.
+- Business Automation: trigger-based workflows across spreadsheets, databases and accounts.
+- WhatsApp Automation: order confirmations, dispatch tracking and payment reminders.
+- SAP Business One (SAP B1) Add-ons: add-on modules, custom reports and integrations for SAP B1.
+- API and System Integration: Tally, payment gateways and SAP B1 kept in sync.
+- Business Dashboards: sales, dispatches and stock in one live view.
+- ERP and CRM Software: built around the client's pipeline, stock rules and ledgers.
+- Custom Software, Web Applications and Mobile Applications.
+
+## Selected work
+
+- Neeta Engineering: manufacturing ERP with live inventory, delivery challans and GST invoicing. Built with React, Node.js, MongoDB and Gemini AI.
+- BillGenie: cloud ERP for MSMEs with GST invoices, BOM manufacturing and double-entry ledgers. Built with React, Node.js, MongoDB and REST APIs.
+- Logistics and Tally Prime bridge: dispatch, GST billing and accounts with a two-way sync to Tally Prime. Built with TypeScript, FastAPI, PostgreSQL and Tally XML.
+- Invoice extraction and PO intake: AI reads vendor invoices and checks every line against its purchase order. Built with Python, FastAPI, document OCR and the SAP B1 API.
+
+## How a project runs
+
+1. Discover: understand the process, the users, the systems and the bottlenecks.
+2. Design: define the workflow, the architecture and the user experience.
+3. Build: develop the automation, software, integrations or AI system.
+4. Deploy: launch, test and integrate into the real business environment.
+5. Improve: monitor usage, fix issues and keep improving the system.
+
+## Common questions
+
+- Do we have to replace Tally or SAP Business One (SAP B1)? No. Grovix connects Tally and SAP B1 to automated workflows. Nothing gets ripped out.
+- How does a project start? With a free 30-minute workflow review, before any code is written.
+- Who will we work with? Directly with the engineers who design and build the system.
+- What happens after launch? Grovix trains the staff, monitors the system and keeps adding features.
+`
+
+// Fills in %SITE_URL% in index.html and writes the crawler files next to it.
+const seoFiles = () => ({
+  name: 'grovix-seo-files',
+  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
+  generateBundle(options) {
+    if (options.dir?.endsWith('dist-ssr')) return
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots })
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap })
+    this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llms })
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), seoFiles()],
 })

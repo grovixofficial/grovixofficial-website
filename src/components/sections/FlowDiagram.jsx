@@ -109,6 +109,9 @@ const FlowDiagram = () => {
       mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 1024px)' }, (context) => {
         const { motion, wide } = context.conditions;
         if (!motion) return undefined;
+        // On wide screens the lines exist only once the chips are measured;
+        // this runs again as soon as they are.
+        if (wide && !geometry.incoming.length) return undefined;
 
         const root = rootRef.current;
         const ins = gsap.utils.toArray('[data-in]', root);

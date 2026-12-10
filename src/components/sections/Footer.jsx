@@ -95,7 +95,7 @@ const Footer = ({ onOpenContact }) => {
         </p>
 
         <div className="lg:col-span-3">
-          <h2 className={columnTitle}>Company</h2>
+          <p className={columnTitle}>Company</p>
           <ul className="mt-4 space-y-2.5">
             {navigation.map((link) => (
               <li key={link.href}>
@@ -108,7 +108,7 @@ const Footer = ({ onOpenContact }) => {
         </div>
 
         <div className="lg:col-span-3">
-          <h2 className={columnTitle}>Contact</h2>
+          <p className={columnTitle}>Contact</p>
           <ul className="mt-4 space-y-2.5">
             <li>
               <a href="mailto:grovixoffical@gmail.com" className={columnLink}>

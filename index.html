@@ -3,58 +3,114 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#0D0F13" />
-    <!-- Dark first paint, so the intro does not flash in from white. -->
-    <style>#root:empty { position: fixed; inset: 0; background: #0D0F13; }</style>
-    <title>Grovix | Business Automation, WhatsApp &amp; AI Workflows, Custom ERP &amp; CRM</title>
-    <meta name="description" content="Grovix helps small and medium-sized businesses automate repetitive manual work, connect existing systems, and build custom ERP, CRM, SAP Business One (SAP B1) add-ons, and WhatsApp automation around their actual workflows." />
-    <meta name="keywords" content="business automation software, business automation services, ERP software for small business, ERP solutions for MSME, custom ERP software, custom CRM software, business process automation, WhatsApp business automation, WhatsApp automation services, AI automation services, SAP Business One add-on development, SAP B1 add-on development, SAP Business One integration services, custom business software" />
-    
+    <!-- Dark first paint, so the intro does not flash in from white. The build
+         puts a static copy of the page in #root for crawlers; the cover hides
+         it until the app starts (src/main.jsx removes data-prerendered). -->
+    <style>
+      #root:empty,
+      #root[data-prerendered]::before { content: ''; position: fixed; inset: 0; z-index: 9999; background: #0D0F13; }
+    </style>
+    <!-- Without JavaScript: show the static copy, minus the large wordmark the
+         hero animation would normally bring in later. -->
+    <noscript><style>#root[data-prerendered]::before, .hero-wordmark { display: none; }</style></noscript>
+
+    <!-- %SITE_URL% is filled in from site.config.js at build time. -->
+    <title>Grovix | AI Workflows, WhatsApp Automation &amp; Custom ERP</title>
+    <meta name="description" content="Grovix builds AI workflows, WhatsApp automation and custom ERP software that connect Tally, SAP Business One and spreadsheets. Book a free workflow review." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="%SITE_URL%/" />
+
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Grovix | Business Automation, WhatsApp &amp; AI Workflows, Custom ERP &amp; CRM" />
-    <meta property="og:description" content="Grovix helps small and medium-sized businesses automate repetitive manual work, connect existing systems, and build custom ERP, CRM, SAP Business One (SAP B1) add-ons, and WhatsApp automation around their actual workflows." />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:title" content="Grovix | AI Workflows, WhatsApp Automation &amp; Custom ERP" />
+    <meta property="og:description" content="Grovix builds AI workflows, WhatsApp automation and custom ERP software that connect Tally, SAP Business One and spreadsheets. Book a free workflow review." />
     <meta property="og:site_name" content="Grovix" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Grovix: AI that takes manual work off your team." />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Grovix | Business Automation &amp; Custom Software Solutions" />
-    <meta name="twitter:description" content="Build smarter. Automate more. Save time. Custom business automation, WhatsApp workflows, ERP &amp; CRM, and SAP Business One (SAP B1) add-ons for SMEs." />
+    <meta name="twitter:title" content="Grovix | AI Workflows, WhatsApp Automation &amp; Custom ERP" />
+    <meta name="twitter:description" content="Grovix builds AI workflows, WhatsApp automation and custom ERP software that connect Tally, SAP Business One and spreadsheets. Book a free workflow review." />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
 
-    <!-- Structured Data (JSON-LD) -->
+    <!-- Structured Data (JSON-LD). The FAQ has its own block, written by
+         src/components/sections/FaqSection.jsx from the questions it shows. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Organization",
-          "@id": "https://grovix.io/#organization",
+          "@id": "%SITE_URL%/#organization",
           "name": "Grovix",
-          "description": "SaaS and Business Automation company helping small and medium-sized businesses automate repetitive manual work and manage operations through custom software.",
-          "serviceArea": "Worldwide",
+          "url": "%SITE_URL%/",
+          "logo": "%SITE_URL%/icon-512.png",
+          "image": "%SITE_URL%/og-image.png",
+          "description": "Grovix builds AI workflows, WhatsApp automation and custom ERP and CRM software for small and medium-sized businesses, connected to the tools they already use.",
+          "email": "grovixoffical@gmail.com",
+          "telephone": "+919875003040",
+          "areaServed": "Worldwide",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "sales",
+            "email": "grovixoffical@gmail.com",
+            "telephone": "+919875003040"
+          },
           "knowsAbout": [
             "Business Process Automation",
             "WhatsApp Business Automation",
             "AI Automation",
+            "Document OCR and Invoice Extraction",
             "Custom ERP Software",
             "Custom CRM Software",
+            "Tally Prime Integration",
             "SAP Business One (SAP B1) Add-ons and Integrations",
             "Custom Software Development"
-          ]
+          ],
+          "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Grovix services",
+            "itemListElement": [
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "AI Automation", "description": "Document OCR, invoice extraction and email parsing." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Business Automation", "description": "Trigger-based workflows across spreadsheets, databases and accounts." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "WhatsApp Automation", "description": "Order confirmations, dispatch tracking and payment reminders." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SAP Business One (SAP B1) Add-ons", "description": "Add-on modules, custom reports and integrations for SAP B1." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "API and System Integration", "description": "Tally, payment gateways and SAP B1 kept in sync." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Business Dashboards", "description": "Sales, dispatches and stock in one live view." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "ERP and CRM Software", "description": "Built around your pipeline, stock rules and ledgers." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom Software", "description": "For the problems off-the-shelf software does not cover." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Web Applications", "description": "Secure portals for office staff and management." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mobile Applications", "description": "Apps for field sales, drivers and warehouse scanning." } }
+            ]
+          }
         },
         {
           "@type": "WebSite",
-          "@id": "https://grovix.io/#website",
-          "url": "https://grovix.io",
+          "@id": "%SITE_URL%/#website",
+          "url": "%SITE_URL%/",
           "name": "Grovix",
-          "publisher": {
-            "@id": "https://grovix.io/#organization"
-          }
+          "inLanguage": "en",
+          "publisher": { "@id": "%SITE_URL%/#organization" }
+        },
+        {
+          "@type": "WebPage",
+          "@id": "%SITE_URL%/#webpage",
+          "url": "%SITE_URL%/",
+          "name": "Grovix | AI Workflows, WhatsApp Automation & Custom ERP",
+          "description": "Grovix builds AI workflows, WhatsApp automation and custom ERP software that connect Tally, SAP Business One and spreadsheets. Book a free workflow review.",
+          "isPartOf": { "@id": "%SITE_URL%/#website" },
+          "about": { "@id": "%SITE_URL%/#organization" },
+          "primaryImageOfPage": "%SITE_URL%/og-image.png"
         }
       ]
     }

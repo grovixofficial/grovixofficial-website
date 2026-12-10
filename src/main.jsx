@@ -10,7 +10,14 @@ import '@fontsource/bebas-neue'
 import './index.css'
 import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(
+// The build writes a static copy of the page into #root for crawlers that do
+// not run JavaScript (scripts/prerender.mjs). createRoot replaces it with the
+// live app; dropping the attribute lifts the dark cover that hides the static
+// copy until then (see the inline style in index.html).
+const container = document.getElementById('root')
+container.removeAttribute('data-prerendered')
+
+createRoot(container).render(
   <StrictMode>
     <App />
   </StrictMode>,

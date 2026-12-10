@@ -25,6 +25,18 @@ const questions = [
   },
 ];
 
+// The same questions as structured data, so search engines and AI assistants
+// get every answer, not only the one that is open.
+const faqSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: questions.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+});
+
 /**
  * Common questions as a short conversation: pick a question and the answer
  * is written out underneath.
@@ -49,6 +61,7 @@ const FaqSection = ({ onOpenContact }) => {
 
   return (
     <section id="faq" data-surface="light" className="surface-light relative z-10 pb-36 pt-4 lg:pb-56 lg:pt-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
       <div className="container-page border-t border-line pt-20 lg:pt-28">
         <div className="mx-auto max-w-[820px]">
           <h2 data-split className="h-section">
