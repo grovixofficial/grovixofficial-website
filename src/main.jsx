@@ -5,7 +5,6 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/outfit'
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/jetbrains-mono'
-import '@fontsource/bebas-neue'
 
 import './index.css'
 import App from './App.jsx'

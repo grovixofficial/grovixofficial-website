@@ -1,5 +1,5 @@
 import React from 'react';
-import Curve from '../common/Curve';
+import Section from '../common/Section';
 
 const principles = [
   {
@@ -18,8 +18,7 @@ const principles = [
 
 const AboutSection = () => {
   return (
-    <section id="about" data-surface="dark" className="surface-dark relative z-10 pb-36 pt-20 lg:pb-56 lg:pt-28">
-      <Curve shape="dome" />
+    <Section id="about" surface="dark" curve="dome" className="pb-36 pt-20 lg:pb-56 lg:pt-28">
       <div className="container-page">
         <h2 data-split className="h-section max-w-[16ch]">
           Technology should make business simpler.
@@ -48,7 +47,7 @@ const AboutSection = () => {
           ))}
         </dl>
       </div>
-    </section>
+    </Section>
   );
 };
 

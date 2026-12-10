@@ -1,0 +1,198 @@
+/* The drag-to-compare panel (DifferentiationSection.jsx). */
+@layer components {
+  /* Comparison panel: every block stacks two versions in one grid cell, the
+     Grovix one (cobalt) underneath and the off-the-shelf one (paper) on top.
+     The top one is clipped away left of --split, the share of the panel's
+     width that shows Grovix. Blocks span the full panel, so one percentage
+     puts the cut at the same x in all of them. */
+  .split-panel {
+    --split: 100%;
+    --pad: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: rgb(47 79 210);
+    box-shadow: 0 30px 60px -36px rgb(20 30 90 / 0.5);
+  }
+
+  .split-block {
+    display: grid;
+  }
+
+  .split-layer {
+    grid-area: 1 / 1;
+    padding-inline: var(--pad);
+  }
+
+  .split-layer.surface-light {
+    background-color: rgb(var(--sunken));
+  }
+
+  .split-over {
+    clip-path: inset(0 0 0 var(--split));
+  }
+
+  .split-label {
+    padding-block: 1.35rem 1.1rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(var(--ink));
+  }
+
+  .split-label.surface-light {
+    color: rgb(var(--muted));
+  }
+
+  .split-row {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding-block: 1.15rem;
+    box-shadow: inset 0 1px 0 rgb(var(--ink) / 0.14);
+  }
+
+  .split-topic {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(var(--muted));
+  }
+
+  .split-claim {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: rgb(var(--ink));
+  }
+
+  .surface-light > .split-claim {
+    color: rgb(var(--muted));
+  }
+
+  /* A tick on a filled disc for Grovix, a cross in a ring for the other. */
+  .split-mark {
+    display: grid;
+    height: 1.5rem;
+    width: 1.5rem;
+    flex-shrink: 0;
+    place-items: center;
+    margin-top: 0.05em;
+    border-radius: 9999px;
+    background-color: rgb(var(--ink));
+    color: rgb(var(--page));
+  }
+
+  .surface-light > .split-claim .split-mark {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px rgb(var(--muted) / 0.55);
+    color: rgb(var(--muted));
+  }
+
+  /* The handle's track. Sideways drags are ours; up and down still scrolls. */
+  .split-rail {
+    position: relative;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .split-hint {
+    display: flex;
+    height: 4.5rem;
+    align-items: center;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgb(var(--muted));
+    box-shadow: inset 0 1px 0 rgb(var(--ink) / 0.14);
+  }
+
+  /* The off-the-shelf copy of the hint sits at the far end, so one of the
+     two is always clear of the handle. */
+  .split-hint.surface-light {
+    justify-content: flex-end;
+  }
+
+  .split-knob {
+    position: absolute;
+    left: clamp(2.25rem, var(--split), calc(100% - 2.25rem));
+    top: 50%;
+    display: grid;
+    height: 3rem;
+    width: 3rem;
+    place-items: center;
+    border-radius: 9999px;
+    background-color: rgb(20 22 26);
+    color: rgb(252 252 255);
+    box-shadow: 0 0 0 4px rgb(252 252 255 / 0.9), 0 12px 24px -8px rgb(8 10 24 / 0.6);
+    translate: -50% -50%;
+    transition: scale 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .split-rail:active .split-knob {
+    scale: 0.92;
+  }
+
+  .split-knob:focus-visible {
+    outline: 2px solid rgb(20 22 26);
+    outline-offset: 6px;
+  }
+
+  /* (Not .split-line: that name belongs to the headline animation.) */
+  .split-divider {
+    position: absolute;
+    bottom: 0;
+    left: var(--split);
+    top: 0;
+    width: 2px;
+    margin-left: -1px;
+    background-color: rgb(20 22 26);
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .split-panel {
+      --pad: 2.25rem;
+    }
+
+    .split-label {
+      padding-block: 1.75rem 1.4rem;
+    }
+
+    .split-row {
+      grid-template-columns: 10rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 1.5rem;
+      padding-block: 1.6rem;
+    }
+
+    .split-claim {
+      font-size: 1.6rem;
+      gap: 0.9rem;
+    }
+
+    .split-mark {
+      height: 1.75rem;
+      width: 1.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .split-panel {
+      --pad: 2.75rem;
+    }
+
+    .split-row {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+
+    .split-claim {
+      font-size: 1.9rem;
+    }
+  }
+}

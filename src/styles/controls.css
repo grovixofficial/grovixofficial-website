@@ -1,0 +1,36 @@
+/* Technology logos, page guide lines, button colours and form fields. Kept last in the components layer on purpose: these rules have to come after the ones above. */
+@layer components {
+  /* Technology logos: text colour at rest, the brand's own colour on hover.
+     Touch screens have no hover, so the brand colour shows all the time. */
+  .tech-logo {
+    fill: rgb(var(--ink));
+    transition: fill 300ms, transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .group:hover .tech-logo {
+    fill: var(--brand);
+  }
+
+  @media (hover: none) {
+    .tech-logo {
+      fill: var(--brand);
+    }
+  }
+
+  /* Page-margin hairlines, visible on any colour block. Layer 30. */
+  .guide-line {
+    @apply pointer-events-none fixed inset-y-0 z-30 hidden w-px bg-white/[0.13] mix-blend-difference xl:block;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-on-accent hover:bg-accent-hover;
+  }
+
+  .btn-secondary {
+    @apply border border-line bg-transparent text-ink hover:border-ink/40;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:opacity-60;
+  }
+}

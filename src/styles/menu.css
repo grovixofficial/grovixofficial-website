@@ -1,0 +1,167 @@
+/* The phone menu (MobileMenu.jsx). */
+@layer components {
+  /* Phone menu (below 768px): a bar that floats at the bottom of the screen
+     and a sheet that grows out of it. Layers: scrim 44, sheet 45, bar 46. */
+  .phone-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background-color: rgb(13 15 19 / 0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 350ms;
+  }
+
+  .phone-menu[data-open='true'] .phone-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Closed, the sheet is clipped down to the footprint of the bar; opening
+     lets the clip out to the full sheet. */
+  .phone-sheet {
+    position: fixed;
+    inset: 4.5rem 0.625rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    overflow-y: auto;
+    border-radius: 1rem;
+    background-color: rgb(var(--surface));
+    padding: 1.75rem 1.5rem 5.75rem;
+    clip-path: inset(calc(100% - 4.25rem) 16% 0.5rem 16% round 2rem);
+    opacity: 0;
+    visibility: hidden;
+    transition: clip-path 450ms cubic-bezier(0.5, 0, 0.75, 0), opacity 200ms 250ms, visibility 0s 450ms;
+  }
+
+  .phone-menu[data-open='true'] .phone-sheet {
+    clip-path: inset(0 0 0 0 round 1rem);
+    opacity: 1;
+    visibility: visible;
+    transition: clip-path 700ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms;
+  }
+
+  /* The links come into focus one after another once the sheet is open. */
+  .phone-link {
+    display: block;
+    width: fit-content;
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 11vw, 2.9rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+    color: rgb(var(--ink));
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 1rem;
+    transition: opacity 200ms, filter 200ms, translate 200ms, color 200ms;
+  }
+
+  .phone-link[aria-current='true'] {
+    color: rgb(var(--accent));
+  }
+
+  .phone-link:active {
+    color: rgb(var(--muted));
+  }
+
+  .phone-contact {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: rgb(var(--muted));
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+
+  .phone-menu[data-open='true'] .phone-link,
+  .phone-menu[data-open='true'] .phone-contact {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+    transition: opacity 500ms, filter 500ms, translate 750ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms;
+    transition-delay: calc(var(--i) * 55ms + 140ms);
+  }
+
+  .phone-bar {
+    position: fixed;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: 46;
+    display: flex;
+    gap: 0.375rem;
+    translate: -50% 0;
+  }
+
+  .phone-bar .btn {
+    box-shadow: 0 14px 30px -12px rgb(20 30 90 / 0.55);
+  }
+
+  /* Always the light pill, whatever block is behind it. */
+  .phone-bar-menu {
+    display: inline-flex;
+    height: 3rem;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 9999px;
+    background-color: rgb(253 253 252);
+    padding-inline: 1.25rem 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: rgb(20 22 26);
+    box-shadow: 0 0 0 1px rgb(20 22 26 / 0.1), 0 14px 30px -12px rgb(8 10 24 / 0.5);
+    transition: background-color 300ms, box-shadow 300ms, scale 200ms;
+  }
+
+  .phone-bar-menu:active {
+    scale: 0.96;
+  }
+
+  /* On the open sheet it sits in, the pill goes one step darker and flat. */
+  .phone-menu[data-open='true'] .phone-bar-menu {
+    background-color: rgb(237 237 233);
+    box-shadow: none;
+  }
+
+  .phone-menu[data-open='true'] .phone-bar .btn {
+    box-shadow: none;
+  }
+
+  /* Four dots; they turn a quarter of the way to make a diamond when open. */
+  .phone-dots {
+    display: grid;
+    grid-template-columns: repeat(2, 4px);
+    gap: 3px;
+    transition: rotate 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .phone-dots i {
+    height: 4px;
+    width: 4px;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+
+  .phone-menu[data-open='true'] .phone-dots {
+    rotate: 45deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phone-scrim,
+    .phone-sheet,
+    .phone-menu[data-open='true'] .phone-sheet,
+    .phone-link,
+    .phone-contact,
+    .phone-menu[data-open='true'] .phone-link,
+    .phone-menu[data-open='true'] .phone-contact,
+    .phone-dots {
+      transition: none;
+    }
+  }
+}

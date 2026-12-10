@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import { useGSAP } from '@gsap/react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import { gsap, ScrollTrigger, SplitText, useGSAP } from '../lib/gsap';
+import { FINE_MOTION, MOTION, prefersStill } from '../lib/media';
+import { HEADER_OFFSET } from '../lib/scroll';
+import { on } from '../lib/dom';
 
 import Header from '../components/sections/Header';
+import MobileMenu from '../components/sections/MobileMenu';
 import Hero from '../components/sections/Hero';
 import ProblemSection from '../components/sections/ProblemSection';
 import ServicesSection from '../components/sections/ServicesSection';
@@ -18,32 +19,36 @@ import TestimonialsSection from '../components/sections/TestimonialsSection';
 import FaqSection from '../components/sections/FaqSection';
 import CTASection from '../components/sections/CTASection';
 import Footer from '../components/sections/Footer';
-import ContactModal from '../components/sections/ContactModal';
 import BrandIntro from '../components/intro/BrandIntro';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
-ScrollTrigger.config({ ignoreMobileResize: true });
-
-const HEADER_OFFSET = -72;
+// The contact form is not needed to show the page, so it is fetched on its
+// own: in the background once the intro is over, or on the first click.
+const loadContactModal = () => import('../components/sections/ContactModal');
+const ContactModal = lazy(loadContactModal);
 
 const LandingPage = () => {
   const mainRef = useRef(null);
   const [isContactOpen, setIsContactOpen] = useState(false);
+  // Once opened the form stays mounted, so a half-written message survives
+  // closing and reopening it.
+  const [contactUsed, setContactUsed] = useState(false);
   const [introDone, setIntroDone] = useState(false);
   const introDoneRef = useRef(false);
 
-  const openContact = useCallback(() => setIsContactOpen(true), []);
+  const openContact = useCallback(() => {
+    setContactUsed(true);
+    setIsContactOpen(true);
+  }, []);
   const closeContact = useCallback(() => setIsContactOpen(false), []);
 
   // Smooth scrolling and in-page anchor links.
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lenis = null;
     let onTick = null;
 
-    if (!reduceMotion) {
+    if (!prefersStill()) {
       lenis = new Lenis({
         duration: 1.05,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -76,10 +81,10 @@ const LandingPage = () => {
       else el.scrollIntoView();
     };
 
-    document.addEventListener('click', handleAnchorClick);
+    const offClick = on(document, { click: handleAnchorClick });
 
     return () => {
-      document.removeEventListener('click', handleAnchorClick);
+      offClick();
       if (onTick) gsap.ticker.remove(onTick);
       if (lenis) lenis.destroy();
       window.__lenis = null;
@@ -93,7 +98,7 @@ const LandingPage = () => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION, () => {
         gsap.utils.toArray('[data-split]').forEach((el) => {
           SplitText.create(el, {
             type: 'lines',
@@ -147,7 +152,7 @@ const LandingPage = () => {
       });
 
       // Primary buttons lean towards the pointer.
-      mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      mm.add(FINE_MOTION, () => {
         const cleanups = gsap.utils.toArray('.btn-primary', document).map((button) => {
           const x = gsap.quickTo(button, 'x', { duration: 0.45, ease: 'power3' });
           const y = gsap.quickTo(button, 'y', { duration: 0.45, ease: 'power3' });
@@ -160,12 +165,7 @@ const LandingPage = () => {
             x(0);
             y(0);
           };
-          button.addEventListener('pointermove', onMove);
-          button.addEventListener('pointerleave', onLeave);
-          return () => {
-            button.removeEventListener('pointermove', onMove);
-            button.removeEventListener('pointerleave', onLeave);
-          };
+          return on(button, { pointermove: onMove, pointerleave: onLeave });
         });
         return () => cleanups.forEach((fn) => fn());
       });
@@ -181,6 +181,7 @@ const LandingPage = () => {
     setIntroDone(true);
     window.__lenis?.start();
     ScrollTrigger.refresh();
+    loadContactModal();
   }, []);
 
   return (
@@ -194,6 +195,7 @@ const LandingPage = () => {
       </a>
 
       <Header onOpenContact={openContact} />
+      <MobileMenu onOpenContact={openContact} />
 
       {/* Two hairlines mark the page margins on wide screens, over every block. */}
       <div aria-hidden="true" className="guide-line left-[calc((100vw-1240px)/2)]" />
@@ -215,7 +217,11 @@ const LandingPage = () => {
 
       <Footer onOpenContact={openContact} />
 
-      <ContactModal isOpen={isContactOpen} onClose={closeContact} />
+      {contactUsed && (
+        <Suspense fallback={null}>
+          <ContactModal isOpen={isContactOpen} onClose={closeContact} />
+        </Suspense>
+      )}
     </div>
   );
 };

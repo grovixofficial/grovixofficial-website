@@ -1,10 +1,11 @@
 import React, { useRef } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ArrowUpRight, Mail, Phone } from 'lucide-react';
-import Curve from '../common/Curve';
-
-gsap.registerPlugin(useGSAP);
+import { Mail, Phone } from 'lucide-react';
+import { gsap, useGSAP } from '../../lib/gsap';
+import { FINE_MOTION } from '../../lib/media';
+import { on } from '../../lib/dom';
+import { CONTACT } from '../../config/site';
+import Section from '../common/Section';
+import TalkButton from '../common/TalkButton';
 
 const CTASection = ({ onOpenContact }) => {
   const sectionRef = useRef(null);
@@ -14,7 +15,7 @@ const CTASection = ({ onOpenContact }) => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      mm.add(FINE_MOTION, () => {
         const section = sectionRef.current;
         const light = lightRef.current;
         const x = gsap.quickTo(light, 'x', { duration: 0.7, ease: 'power3' });
@@ -26,27 +27,14 @@ const CTASection = ({ onOpenContact }) => {
         };
         const onEnter = () => gsap.to(light, { autoAlpha: 1, duration: 0.5 });
         const onLeave = () => gsap.to(light, { autoAlpha: 0, duration: 0.5 });
-        section.addEventListener('pointermove', onMove);
-        section.addEventListener('pointerenter', onEnter);
-        section.addEventListener('pointerleave', onLeave);
-        return () => {
-          section.removeEventListener('pointermove', onMove);
-          section.removeEventListener('pointerenter', onEnter);
-          section.removeEventListener('pointerleave', onLeave);
-        };
+        return on(section, { pointermove: onMove, pointerenter: onEnter, pointerleave: onLeave });
       });
     },
     { scope: sectionRef }
   );
 
   return (
-    <section
-      ref={sectionRef}
-      id="contact"
-      data-surface="dark"
-      className="surface-dark relative z-10 pb-20 pt-24 lg:pb-28 lg:pt-36"
-    >
-      <Curve shape="dome" />
+    <Section ref={sectionRef} id="contact" surface="dark" curve="dome" className="pb-20 pt-24 lg:pb-28 lg:pt-36">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           ref={lightRef}
@@ -68,31 +56,26 @@ const CTASection = ({ onOpenContact }) => {
           </p>
 
           <div data-reveal className="flex flex-col items-start gap-6 lg:col-span-5 lg:col-start-8">
-            <button type="button" onClick={onOpenContact} className="btn btn-primary h-14 px-8 text-base">
-              <span className="btn-roll">
-                <span>Let's talk</span>
-              </span>
-              <ArrowUpRight className="btn-arrow h-5 w-5" strokeWidth={2} aria-hidden="true" />
-            </button>
+            <TalkButton onClick={onOpenContact} arrow="h-5 w-5" className="btn btn-primary h-14 px-8 text-base" />
 
             <ul className="space-y-2.5 text-[15px] text-ink">
               <li>
-                <a href="mailto:grovixoffical@gmail.com" className="inline-flex items-center gap-2.5 hover:underline">
+                <a href={CONTACT.emailHref} className="inline-flex items-center gap-2.5 hover:underline">
                   <Mail className="h-4 w-4 shrink-0 text-accent-ink" strokeWidth={2} aria-hidden="true" />
-                  grovixoffical@gmail.com
+                  {CONTACT.email}
                 </a>
               </li>
               <li>
-                <a href="tel:+919875003040" className="inline-flex items-center gap-2.5 hover:underline">
+                <a href={CONTACT.phoneHref} className="inline-flex items-center gap-2.5 hover:underline">
                   <Phone className="h-4 w-4 shrink-0 text-accent-ink" strokeWidth={2} aria-hidden="true" />
-                  +91 98750 03040
+                  {CONTACT.phone}
                 </a>
               </li>
             </ul>
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
 

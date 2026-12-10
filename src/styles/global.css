@@ -1,0 +1,86 @@
+@keyframes agent-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes dot-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-0.42em) scale(1.08, 0.94);
+  }
+  70% {
+    transform: translateY(0) scale(1.18, 0.8);
+  }
+}
+
+/* Brand intro, once the dot has flooded the screen: a plain cobalt sheet with
+   a curved trailing edge. */
+.intro-root.is-flooded {
+  background-color: rgb(var(--accent));
+}
+
+.intro-root.is-flooded .intro-lockup,
+.intro-root.is-flooded .intro-flood,
+.intro-root.is-flooded .intro-skip {
+  display: none;
+}
+
+.intro-root.is-flooded .intro-edge {
+  display: block;
+  fill: rgb(var(--accent));
+}
+
+/* Intro artwork starts hidden so nothing flashes before GSAP takes over.
+   Only the alternate intro (GrovixIntro.jsx) uses these. */
+.gsap-kicker-word,
+.gsap-letter-we,
+.gsap-letter-build,
+.gsap-letter-grovix,
+.gsap-tagline-word,
+.gsap-mobile-preview-card {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Headline line masks: leave room for descenders. */
+.split-line-mask {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1.25rem;
+  z-index: 110;
+  border-radius: 9999px;
+  background: rgb(var(--ink));
+  color: rgb(var(--page));
+  padding: 0.7rem 1.2rem;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

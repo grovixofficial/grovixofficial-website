@@ -1,10 +1,7 @@
 import React, { useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import Curve from '../common/Curve';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
+import { MOTION } from '../../lib/media';
+import Section from '../common/Section';
 
 const steps = [
   {
@@ -41,7 +38,7 @@ const ApproachSection = () => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION, () => {
         gsap.utils.toArray('.approach-step').forEach((step) => {
           ScrollTrigger.create({ trigger: step, start: 'top 62%', end: 'bottom 62%', toggleClass: 'is-active' });
         });
@@ -61,8 +58,7 @@ const ApproachSection = () => {
   );
 
   return (
-    <section id="approach" data-surface="light" className="surface-light relative z-10 py-20 lg:py-28">
-      <Curve shape="left" />
+    <Section id="approach" curve="left" className="py-20 lg:py-28">
       <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
@@ -93,7 +89,7 @@ const ApproachSection = () => {
           </ol>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
 

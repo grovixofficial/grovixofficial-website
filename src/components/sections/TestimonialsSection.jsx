@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { prefersStill } from '../../lib/media';
+import Section from '../common/Section';
 
 // Add a `name` to each entry once the client has agreed to be named; it
 // renders above the role.
@@ -38,12 +40,45 @@ const Cross = ({ className }) => (
 
 const cell = 'group relative border-line px-6 py-10 transition-colors duration-300 hover:bg-surface sm:px-10 sm:py-14';
 
+/**
+ * Client quotes.
+ *
+ *   - 768px and up: a two-by-two grid with the headline in the first cell.
+ *   - Phones: the quotes become cards in a sideways row that snaps to each
+ *     one, with three bars underneath that show (and jump to) the position.
+ */
 const TestimonialsSection = () => {
+  const trackRef = useRef(null);
+  const [current, setCurrent] = useState(0);
+
+  // Follow the swipe: the bar for the card nearest the middle lights up.
+  useEffect(() => {
+    const track = trackRef.current;
+    const cards = [...track.children];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => entry.isIntersecting && setCurrent(cards.indexOf(entry.target)));
+      },
+      { root: track, threshold: 0.6 }
+    );
+    cards.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const goTo = (i) => {
+    const track = trackRef.current;
+    const el = track.children[i];
+    track.scrollTo({
+      left: el.offsetLeft - track.offsetLeft - (track.clientWidth - el.offsetWidth) / 2,
+      behavior: prefersStill() ? 'auto' : 'smooth',
+    });
+  };
+
   return (
-    <section id="testimonials" data-surface="light" className="surface-light relative z-10 pb-36 pt-16 lg:pb-56 lg:pt-24">
+    <Section id="testimonials" className="pb-36 pt-16 lg:pb-56 lg:pt-24">
       <div className="container-page">
-        <div className="grid grid-cols-1 border-y border-line md:grid-cols-2">
-          <div className={`${cell} flex items-end`}>
+        <div className="grid grid-cols-1 border-line md:grid-cols-2 md:border-y">
+          <div className="group relative flex items-end border-line pb-8 transition-colors duration-300 md:px-10 md:py-14 md:hover:bg-surface">
             <Cross className="-left-[6px] -top-[6px] hidden md:block" />
             <Cross className="-bottom-[6px] -left-[6px] hidden md:block" />
             <h2 data-split className="h-section max-w-[10ch]">
@@ -51,30 +86,50 @@ const TestimonialsSection = () => {
             </h2>
           </div>
 
-          {testimonials.map((item, i) => (
-            <figure
-              key={item.role}
-              data-reveal
-              className={`${cell} border-t ${i === 0 ? 'md:border-l md:border-t-0' : ''} ${i === 2 ? 'md:border-l' : ''}`}
-            >
-              {i === 0 && <Cross className="-right-[6px] -top-[6px] hidden md:block" />}
-              {i === 2 && <Cross className="-left-[6px] -top-[6px] hidden md:block" />}
-              {i === 2 && <Cross className="-bottom-[6px] -right-[6px] hidden md:block" />}
-              <blockquote className="max-w-[40ch] text-lg leading-relaxed text-ink sm:text-xl">
-                &ldquo;{item.quote}&rdquo;
-              </blockquote>
-              <figcaption className="mt-7 text-[15px] leading-snug">
-                {item.name && <span className="block font-display text-lg font-semibold text-ink">{item.name}</span>}
-                <span className={item.name ? 'text-muted' : 'font-display text-lg font-semibold text-ink'}>
-                  {item.role}
-                </span>
-                <span className="block text-accent-ink">{item.industry}</span>
-              </figcaption>
-            </figure>
-          ))}
+          {/* On phones this is the swipe row; from 768px it dissolves and the
+              quotes sit straight in the grid. */}
+          <div ref={trackRef} className="quotes-track md:contents">
+            {testimonials.map((item, i) => (
+              <figure
+                key={item.role}
+                data-reveal
+                className={`${cell} ${i === 0 ? 'md:border-l' : 'md:border-t'} ${i === 2 ? 'md:border-l' : ''}`}
+              >
+                {i === 0 && <Cross className="-right-[6px] -top-[6px] hidden md:block" />}
+                {i === 2 && <Cross className="-left-[6px] -top-[6px] hidden md:block" />}
+                {i === 2 && <Cross className="-bottom-[6px] -right-[6px] hidden md:block" />}
+                <blockquote className="max-w-[40ch] text-lg leading-relaxed text-ink sm:text-xl">
+                  &ldquo;{item.quote}&rdquo;
+                </blockquote>
+                <figcaption className="mt-7 text-[15px] leading-snug">
+                  {item.name && <span className="block font-display text-lg font-semibold text-ink">{item.name}</span>}
+                  <span className={item.name ? 'text-muted' : 'font-display text-lg font-semibold text-ink'}>
+                    {item.role}
+                  </span>
+                  <span className="block text-accent-ink">{item.industry}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          {/* Phones only: where you are in the row. */}
+          <div className="mt-3 flex gap-1.5 md:hidden">
+            {testimonials.map((item, i) => (
+              <button
+                key={item.role}
+                type="button"
+                aria-label={`Show quote ${i + 1} of ${testimonials.length}`}
+                aria-current={i === current ? 'true' : undefined}
+                onClick={() => goTo(i)}
+                className="quotes-bar"
+              >
+                <span />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
 

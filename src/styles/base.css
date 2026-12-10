@@ -1,0 +1,90 @@
+@layer base {
+  html {
+    /* Lenis drives smooth scrolling; native smooth would fight it. */
+    scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: rgb(var(--page));
+    color: rgb(var(--ink));
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Scrollbars: one slim, square cobalt strip. The page bar runs on the
+     near-black of the hero and footer; bars inside panels (contact form,
+     mobile menu) run on a clear track.
+     Chrome and Edge read the page bar's style from body before html, so the
+     page rules name both. */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(61 92 224);
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: rgb(146 168 255);
+  }
+
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track {
+    background: rgb(13 15 19);
+  }
+
+  /* Firefox has no ::-webkit-scrollbar, so it gets the standard properties
+     (its thin bar is the slimmest it offers). Kept apart because setting
+     them would switch off the rules above in Chrome and Edge. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(61 92 224) transparent;
+    }
+
+    html {
+      scrollbar-color: rgb(61 92 224) rgb(13 15 19);
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Anchor targets clear the fixed header. */
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
+  .surface-light,
+  .surface-dark,
+  .surface-accent {
+    background-color: rgb(var(--page));
+    color: rgb(var(--ink));
+  }
+
+  ::selection {
+    background-color: rgb(var(--accent) / 0.2);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-ink));
+    outline-offset: 3px;
+  }
+}

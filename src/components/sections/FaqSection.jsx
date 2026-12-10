@@ -1,10 +1,8 @@
 import React, { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { SplitText } from 'gsap/SplitText';
-import { useGSAP } from '@gsap/react';
-import { ArrowUpRight } from 'lucide-react';
-
-gsap.registerPlugin(SplitText, useGSAP);
+import { gsap, SplitText, useGSAP } from '../../lib/gsap';
+import { MOTION } from '../../lib/media';
+import Section from '../common/Section';
+import TalkButton from '../common/TalkButton';
 
 const questions = [
   {
@@ -49,7 +47,7 @@ const FaqSection = ({ onOpenContact }) => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION, () => {
         gsap.from('.faq-question', { autoAlpha: 0, y: 14, scale: 0.96, duration: 0.35, ease: 'power3.out' });
         const split = SplitText.create('.faq-answer', { type: 'words', aria: 'none' });
         gsap.from(split.words, { autoAlpha: 0, duration: 0.2, ease: 'none', stagger: 0.028, delay: 0.3 });
@@ -60,7 +58,7 @@ const FaqSection = ({ onOpenContact }) => {
   );
 
   return (
-    <section id="faq" data-surface="light" className="surface-light relative z-10 pb-36 pt-4 lg:pb-56 lg:pt-8">
+    <Section id="faq" className="pb-36 pt-4 lg:pb-56 lg:pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
       <div className="container-page border-t border-line pt-20 lg:pt-28">
         <div className="mx-auto max-w-[820px]">
@@ -99,14 +97,15 @@ const FaqSection = ({ onOpenContact }) => {
 
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-8">
             <p className="text-base text-muted">Have a question that is not here?</p>
-            <button type="button" onClick={onOpenContact} className="link-line inline-flex items-center gap-1.5 text-base font-semibold text-accent-ink">
-              Let's talk
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-            </button>
+            <TalkButton
+              plain
+              onClick={onOpenContact}
+              className="link-line inline-flex items-center gap-1.5 text-base font-semibold text-accent-ink"
+            />
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
 

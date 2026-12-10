@@ -1,9 +1,6 @@
 import React, { useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+import { gsap, useGSAP } from '../../lib/gsap';
+import { MOTION } from '../../lib/media';
 
 // Outlines in a 100 x 100 box, stretched to the full width of the section.
 const shapes = {
@@ -23,7 +20,7 @@ const Curve = ({ shape = 'arch' }) => {
 
   useGSAP(() => {
     const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    mm.add(MOTION, () => {
       gsap.fromTo(
         ref.current,
         { scaleY: 1 },

@@ -1,5 +1,5 @@
 import React from 'react';
-import Curve from '../common/Curve';
+import Section from '../common/Section';
 import FlowDiagram from './FlowDiagram';
 
 const problems = [
@@ -16,8 +16,7 @@ const statement =
 // diagram shows what Grovix does about them.
 const ProblemSection = () => {
   return (
-    <section id="problem" data-surface="light" className="surface-light relative z-10 pb-16 pt-20 lg:pb-24 lg:pt-28">
-      <Curve />
+    <Section id="problem" curve="arch" className="pb-16 pt-20 lg:pb-24 lg:pt-28">
       <div className="container-page">
         <div className="mx-auto max-w-[820px]">
           <h2 data-read className={statement}>
@@ -44,7 +43,7 @@ const ProblemSection = () => {
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
 

@@ -1,10 +1,8 @@
 import React, { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { Check } from 'lucide-react';
-import Curve from '../common/Curve';
-
-gsap.registerPlugin(useGSAP);
+import { gsap, useGSAP } from '../../lib/gsap';
+import { MOTION } from '../../lib/media';
+import Section from '../common/Section';
 
 const groups = [
   {
@@ -79,7 +77,7 @@ const ServicesSection = () => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION, () => {
         gsap.from('.service-row', { autoAlpha: 0, y: 18, duration: 0.5, ease: 'power3.out', stagger: 0.08 });
         gsap.from('.service-check', { scale: 0, duration: 0.45, ease: 'back.out(2.2)', stagger: 0.08, delay: 0.15 });
       });
@@ -97,8 +95,7 @@ const ServicesSection = () => {
   };
 
   return (
-    <section id="services" data-surface="accent" className="surface-accent relative z-10 pb-36 pt-20 lg:pb-56 lg:pt-28">
-      <Curve shape="dome" />
+    <Section id="services" surface="accent" curve="dome" className="pb-36 pt-20 lg:pb-56 lg:pt-28">
       <div className="container-page">
         <h2 data-split className="h-section max-w-[16ch]">
           Digital systems built around your business.
@@ -157,7 +154,7 @@ const ServicesSection = () => {
           </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
 

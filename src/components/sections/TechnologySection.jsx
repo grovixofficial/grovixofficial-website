@@ -13,6 +13,7 @@ import {
   siTypescript,
   siWhatsapp,
 } from 'simple-icons';
+import Section from '../common/Section';
 
 // Official brand marks from the simple-icons package. Each one carries the
 // brand's own colour (icon.hex): the logo rests in the text colour and turns
@@ -34,7 +35,7 @@ const technologies = [
 
 const TechnologySection = () => {
   return (
-    <section id="tech" data-surface="light" className="surface-light relative z-10 pb-36 pt-4 lg:pb-56 lg:pt-8">
+    <Section id="tech" className="pb-36 pt-4 lg:pb-56 lg:pt-8">
       <div className="container-page border-t border-line pt-20 lg:pt-28">
         <h2 data-split className="h-section max-w-[16ch]">
           Technology that fits the problem.
@@ -61,7 +62,7 @@ const TechnologySection = () => {
           ))}
         </ul>
       </div>
-    </section>
+    </Section>
   );
 };
 

@@ -1,0 +1,71 @@
+/* The flow diagram in the Problem section (FlowDiagram.jsx). */
+@layer components {
+  /* Flow diagram: a chip lights up while a pulse passes through it. */
+  .flow-chip {
+    transition: background-color 300ms, border-color 300ms, color 300ms;
+  }
+
+  .flow-chip[data-live='true'] {
+    border-color: rgb(var(--accent));
+    background-color: rgb(var(--accent-soft));
+    color: rgb(var(--accent-ink));
+  }
+
+  /* Flow diagram: an agent row shows idle, working (dots) or done (check). */
+  .agent-row {
+    transition: background-color 300ms;
+  }
+
+  .agent-row[data-state='working'],
+  .agent-row[data-state='done'] {
+    background-color: rgb(var(--ink) / 0.13);
+  }
+
+  .agent-icon {
+    background-color: rgb(var(--ink) / 0.14);
+    color: rgb(var(--ink));
+    transition: background-color 300ms, color 300ms;
+  }
+
+  .agent-row[data-state='working'] .agent-icon,
+  .agent-row[data-state='done'] .agent-icon {
+    background-color: rgb(var(--ink));
+    color: rgb(var(--surface));
+  }
+
+  .agent-row:not([data-state='idle']) .agent-status {
+    color: rgb(var(--ink));
+  }
+
+  .agent-dots,
+  .agent-check {
+    display: none;
+  }
+
+  .agent-row[data-state='working'] .agent-dots {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 3px;
+  }
+
+  .agent-dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgb(var(--ink));
+    animation: agent-dot 0.9s ease-in-out infinite;
+  }
+
+  .agent-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .agent-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .agent-row[data-state='done'] .agent-check {
+    display: block;
+    color: rgb(var(--ink));
+  }
+}

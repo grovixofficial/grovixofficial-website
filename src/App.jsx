@@ -1,16 +1,12 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 
-function App() {
-  return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Router>
-  );
+// One page, so no router: any other path is shown as the home page, with
+// the address put back to "/" (what the catch-all route used to do).
+if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+  window.history.replaceState(null, '', '/');
 }
+
+const App = () => <LandingPage />;
 
 export default App;

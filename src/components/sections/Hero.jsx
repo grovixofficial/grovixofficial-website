@@ -1,13 +1,13 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, MousePointer2 } from 'lucide-react';
+import { gsap, useGSAP } from '../../lib/gsap';
+import { FINE, MOTION, STILL } from '../../lib/media';
+import { HEADER_OFFSET, scrollToTarget } from '../../lib/scroll';
+import { on } from '../../lib/dom';
+import TalkButton from '../common/TalkButton';
 import { createPixelMark } from '../hero/pixelMark';
 import DeskScene, { SCREEN } from '../hero/DeskScene';
 import markSprite from '../../assets/grovix-mark-sprite.png';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const clamp01 = (n) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
@@ -61,9 +61,9 @@ const Hero = ({ onOpenContact, ready = true }) => {
       const mm = gsap.matchMedia();
       mm.add(
         {
-          motion: '(prefers-reduced-motion: no-preference)',
-          still: '(prefers-reduced-motion: reduce)',
-          fine: '(hover: hover) and (pointer: fine)',
+          motion: MOTION,
+          still: STILL,
+          fine: FINE,
         },
         (context) => {
           // Reduced motion: the finished mark under the headline, nothing else.
@@ -116,12 +116,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
               pointer.inside = false;
               scene.clearPointer();
             };
-            section.addEventListener('pointermove', onMove);
-            section.addEventListener('pointerleave', onLeave);
-            removePointer = () => {
-              section.removeEventListener('pointermove', onMove);
-              section.removeEventListener('pointerleave', onLeave);
-            };
+            removePointer = on(section, { pointermove: onMove, pointerleave: onLeave });
           }
 
           // Entrance: headline rises, the mark gathers from loose pixels.
@@ -212,8 +207,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
   const handleScreenClick = () => {
     if (!followOn.current) return;
     const target = document.querySelector('#work');
-    if (window.__lenis) window.__lenis.scrollTo(target, { offset: -72 });
-    else target?.scrollIntoView();
+    if (!scrollToTarget(target, { offset: HEADER_OFFSET })) target?.scrollIntoView();
   };
 
   return (
@@ -255,12 +249,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
             already runs.
           </p>
           <div data-hero className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
-            <button type="button" onClick={onOpenContact} className="btn btn-primary">
-              <span className="btn-roll">
-                <span>Let's talk</span>
-              </span>
-              <ArrowUpRight className="btn-arrow h-4 w-4" strokeWidth={2} aria-hidden="true" />
-            </button>
+            <TalkButton onClick={onOpenContact} className="btn btn-primary" />
             <a href="#work" className="btn btn-secondary">
               <span className="btn-roll">
                 <span>See our work</span>

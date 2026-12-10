@@ -1,25 +1,68 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CircleAlert, CircleCheck, LoaderCircle, X } from 'lucide-react';
+import { ArrowUpRight, Check, CircleAlert, LoaderCircle, X } from 'lucide-react';
 import { submitToGoogleSheet } from '../../utils/submitToGoogleSheet';
 import { GOOGLE_SHEETS_URL } from '../../config/sheetConfig';
+import { CONTACT } from '../../config/site';
+import useEscapeKey from '../../hooks/useEscapeKey';
+import useScrollLock from '../../hooks/useScrollLock';
 
+// `value` is what gets saved with the enquiry; `chip` is the short name on
+// the button; `ask` is the question the message box puts once it is chosen.
 const TOPICS = [
-  { value: 'Business Automation', label: 'Business Automation' },
-  { value: 'WhatsApp Automation', label: 'WhatsApp Automation' },
-  { value: 'AI Automation & OCR', label: 'AI Automation & Document OCR' },
-  { value: 'ERP & CRM Software', label: 'Custom ERP & CRM Software' },
-  { value: 'SAP Business One (SAP B1) & API Integrations', label: 'SAP Business One (SAP B1) & API Integrations' },
-  { value: 'Custom Web / Mobile Application', label: 'Custom Web or Mobile Application' },
+  {
+    value: 'Business Automation',
+    chip: 'Business automation',
+    ask: 'Which task does your team repeat by hand every day?',
+  },
+  {
+    value: 'WhatsApp Automation',
+    chip: 'WhatsApp automation',
+    ask: 'Which messages does your team send by hand: order updates, payment reminders, something else?',
+  },
+  {
+    value: 'AI Automation & OCR',
+    chip: 'AI and OCR',
+    ask: 'Which documents does your team type in by hand, and roughly how many a day?',
+  },
+  {
+    value: 'ERP & CRM Software',
+    chip: 'ERP or CRM',
+    ask: 'What runs on spreadsheets today that should live in one system?',
+  },
+  {
+    value: 'SAP Business One (SAP B1) & API Integrations',
+    chip: 'SAP Business One (SAP B1)',
+    ask: 'Which two systems should talk to each other, and what gets copied by hand now?',
+  },
+  {
+    value: 'Custom Web / Mobile Application',
+    chip: 'Web or mobile app',
+    ask: 'Who will use the app, and what is the one thing it must do well?',
+  },
 ];
 
-const DEFAULT_TOPIC = TOPICS[0].value;
+const DEFAULT_ASK = 'What takes the most manual effort in your day-to-day operations?';
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const Field = ({ id, label, error, children }) => (
-  <div className="flex flex-col gap-2">
+// A text field with its label, a tick that appears once the entry is good,
+// and the error underneath when it is not.
+const Field = ({ id, label, error, ok, step, tall, children }) => (
+  <div className="contact-rise flex flex-col gap-2" style={{ '--i': step }}>
     <label htmlFor={id} className="text-sm font-medium text-ink">
       {label}
     </label>
-    {children}
+    <div className="relative">
+      {children}
+      {ok && (
+        <Check
+          aria-hidden="true"
+          strokeWidth={3}
+          className={`field-ok pointer-events-none absolute right-3.5 h-4 w-4 text-accent-ink ${
+            tall ? 'top-4' : 'top-1/2 -mt-2'
+          }`}
+        />
+      )}
+    </div>
     {error && (
       <p id={`${id}-error`} className="text-sm text-danger">
         {error}
@@ -29,7 +72,7 @@ const Field = ({ id, label, error, children }) => (
 );
 
 const ContactModal = ({ isOpen, onClose }) => {
-  const [topic, setTopic] = useState(DEFAULT_TOPIC);
+  const [topic, setTopic] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -48,32 +91,32 @@ const ContactModal = ({ isOpen, onClose }) => {
     onClose();
   };
 
-  // While open: freeze the page, move focus into the dialog, close on Escape,
-  // and hand focus back to whatever opened it.
+  // While open: freeze the page, close on Escape, move focus into the dialog
+  // and hand it back to whatever opened it.
+  useScrollLock(isOpen);
+  useEscapeKey(isOpen, () => closeRef.current());
   useEffect(() => {
     if (!isOpen) return undefined;
-
     const opener = document.activeElement;
-    const html = document.documentElement;
-    const prevOverflow = html.style.overflow;
-    html.style.overflow = 'hidden';
-    window.__lenis?.stop();
     dialogRef.current?.focus();
-
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') closeRef.current();
-    };
-    window.addEventListener('keydown', onKeyDown);
-
     return () => {
-      html.style.overflow = prevOverflow;
-      window.__lenis?.start();
-      window.removeEventListener('keydown', onKeyDown);
       if (opener instanceof HTMLElement) opener.focus();
     };
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  // Which of the four details are good as they stand. Drives the ticks in
+  // the fields and the four bars under the headline.
+  const filled = {
+    topic: Boolean(topic),
+    name: name.trim().length >= 2,
+    email: EMAIL_SHAPE.test(email.trim()),
+    message: message.trim().length >= 5,
+  };
+  const filledCount = Object.values(filled).filter(Boolean).length;
+  const ready = filledCount === 4;
+  const chosen = TOPICS.find((t) => t.value === topic);
 
   const validate = () => {
     const errs = {};
@@ -89,7 +132,7 @@ const ContactModal = ({ isOpen, onClose }) => {
 
     if (!trimmedEmail) {
       errs.email = 'Please enter your work email.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    } else if (!EMAIL_SHAPE.test(trimmedEmail)) {
       errs.email = 'Please enter a valid email, for example name@company.com.';
     }
 
@@ -112,7 +155,7 @@ const ContactModal = ({ isOpen, onClose }) => {
   };
 
   const handleEmailFallback = () => {
-    const mailtoUrl = `mailto:grovixoffical@gmail.com?subject=${encodeURIComponent(
+    const mailtoUrl = `${CONTACT.emailHref}?subject=${encodeURIComponent(
       `Grovix Inquiry: ${topic}`
     )}&body=${encodeURIComponent(
       `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nProject Details:\n${message}`
@@ -155,7 +198,7 @@ const ContactModal = ({ isOpen, onClose }) => {
     setName('');
     setEmail('');
     setMessage('');
-    setTopic(DEFAULT_TOPIC);
+    setTopic('');
     setErrors({});
     setSubmitStatus('idle');
     setStatusMessage('');
@@ -168,7 +211,7 @@ const ContactModal = ({ isOpen, onClose }) => {
   return (
     <div
       onClick={handleModalClose}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6"
+      className="contact-backdrop fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6"
     >
       <div
         ref={dialogRef}
@@ -178,7 +221,7 @@ const ContactModal = ({ isOpen, onClose }) => {
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
-        className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-line bg-page p-6 focus:outline-none sm:rounded-2xl sm:p-8"
+        className="contact-panel relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-line bg-page p-6 focus:outline-none sm:rounded-2xl sm:p-8"
       >
         <button
           type="button"
@@ -198,6 +241,13 @@ const ContactModal = ({ isOpen, onClose }) => {
               Share a few details and we will reply within one business day.
             </p>
 
+            {/* One bar per detail; each fills in as that detail is completed. */}
+            <div role="img" aria-label={`${filledCount} of 4 details filled in`} className="form-steps mt-5">
+              {Object.entries(filled).map(([key, done]) => (
+                <span key={key} className={done ? 'is-on' : ''} />
+              ))}
+            </div>
+
             {submitStatus === 'error' && (
               <div
                 role="alert"
@@ -215,26 +265,39 @@ const ContactModal = ({ isOpen, onClose }) => {
             )}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
-              <Field id="contact-topic" label="Primary interest" error={errors.topic}>
-                <select
-                  id="contact-topic"
-                  value={topic}
-                  onChange={(e) => {
-                    setTopic(e.target.value);
-                    clearError('topic');
-                  }}
-                  disabled={isSubmitting}
-                  className={`field ${invalidField('topic')}`}
-                >
+              <fieldset
+                disabled={isSubmitting}
+                aria-describedby={errors.topic ? 'contact-topic-error' : undefined}
+                className="contact-rise"
+                style={{ '--i': 0 }}
+              >
+                <legend className="mb-2.5 text-sm font-medium text-ink">Primary interest</legend>
+                <div className="flex flex-wrap gap-2">
                   {TOPICS.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
+                    <label key={t.value} className="topic-chip">
+                      <input
+                        type="radio"
+                        name="contact-topic"
+                        value={t.value}
+                        checked={topic === t.value}
+                        onChange={() => {
+                          setTopic(t.value);
+                          clearError('topic');
+                        }}
+                        className="sr-only"
+                      />
+                      <span>{t.chip}</span>
+                    </label>
                   ))}
-                </select>
-              </Field>
+                </div>
+                {errors.topic && (
+                  <p id="contact-topic-error" className="mt-2 text-sm text-danger">
+                    {errors.topic}
+                  </p>
+                )}
+              </fieldset>
 
-              <Field id="contact-name" label="Your name / company" error={errors.name}>
+              <Field id="contact-name" label="Your name / company" error={errors.name} ok={filled.name} step={1}>
                 <input
                   id="contact-name"
                   type="text"
@@ -248,11 +311,11 @@ const ContactModal = ({ isOpen, onClose }) => {
                     setName(e.target.value);
                     clearError('name');
                   }}
-                  className={`field ${invalidField('name')}`}
+                  className={`field pr-10 ${invalidField('name')}`}
                 />
               </Field>
 
-              <Field id="contact-email" label="Work email" error={errors.email}>
+              <Field id="contact-email" label="Work email" error={errors.email} ok={filled.email} step={2}>
                 <input
                   id="contact-email"
                   type="email"
@@ -266,15 +329,22 @@ const ContactModal = ({ isOpen, onClose }) => {
                     setEmail(e.target.value);
                     clearError('email');
                   }}
-                  className={`field ${invalidField('email')}`}
+                  className={`field pr-10 ${invalidField('email')}`}
                 />
               </Field>
 
-              <Field id="contact-message" label="Describe your current bottleneck" error={errors.message}>
+              <Field
+                id="contact-message"
+                label="Describe your current bottleneck"
+                error={errors.message}
+                ok={filled.message}
+                step={3}
+                tall
+              >
                 <textarea
                   id="contact-message"
                   rows="4"
-                  placeholder="What takes the most manual effort in your day-to-day operations?"
+                  placeholder={chosen ? chosen.ask : DEFAULT_ASK}
                   value={message}
                   disabled={isSubmitting}
                   aria-invalid={Boolean(errors.message)}
@@ -283,18 +353,27 @@ const ContactModal = ({ isOpen, onClose }) => {
                     setMessage(e.target.value);
                     clearError('message');
                   }}
-                  className={`field resize-none ${invalidField('message')}`}
+                  className={`field resize-none pr-10 ${invalidField('message')}`}
                 />
               </Field>
 
-              <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full disabled:opacity-80">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                data-ready={ready}
+                className="contact-rise form-send btn btn-primary w-full disabled:opacity-80"
+                style={{ '--i': 4 }}
+              >
                 {isSubmitting ? (
                   <>
                     <LoaderCircle className="h-4 w-4 animate-spin" strokeWidth={2} aria-hidden="true" />
                     Sending
                   </>
                 ) : (
-                  'Send message'
+                  <>
+                    Send message
+                    <ArrowUpRight className="form-send-arrow h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  </>
                 )}
               </button>
             </form>
@@ -319,16 +398,22 @@ const ContactModal = ({ isOpen, onClose }) => {
           </div>
         ) : (
           <div className="py-4">
-            <CircleCheck className="h-9 w-9 text-accent-ink" strokeWidth={1.75} aria-hidden="true" />
-            <h2 id="contact-title" className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+            <span aria-hidden="true" className="form-done">
+              <Check className="h-6 w-6" strokeWidth={2.6} />
+            </span>
+            <h2
+              id="contact-title"
+              className="contact-rise mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-ink"
+              style={{ '--i': 1 }}
+            >
               Thanks, we have your message.
             </h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted">
+            <p className="contact-rise mt-2 text-[15px] leading-relaxed text-muted" style={{ '--i': 2 }}>
               {lastSubmission?.name ? `${lastSubmission.name}, we` : 'We'} will reply to{' '}
               <span className="font-medium text-ink">{lastSubmission?.email}</span> within one business day about{' '}
               {lastSubmission?.topic}.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <div className="contact-rise mt-7 flex flex-col gap-3 sm:flex-row" style={{ '--i': 3 }}>
               <button type="button" onClick={handleModalClose} className="btn btn-primary">
                 Done
               </button>

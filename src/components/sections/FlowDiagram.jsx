@@ -1,11 +1,9 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { Calculator, Check, MessageCircle, ScanText } from 'lucide-react';
+import { gsap, useGSAP } from '../../lib/gsap';
+import { LG_UP, MOTION } from '../../lib/media';
+import { on } from '../../lib/dom';
 import Wordmark from '../common/Wordmark';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const inputs = ['Spreadsheets', 'WhatsApp chats', 'Tally', 'SAP Business One (SAP B1)', 'Email', 'Paper invoices'];
 const outputs = [
@@ -106,7 +104,7 @@ const FlowDiagram = () => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 1024px)' }, (context) => {
+      mm.add({ motion: MOTION, wide: LG_UP }, (context) => {
         const { motion, wide } = context.conditions;
         if (!motion) return undefined;
         // On wide screens the lines exist only once the chips are measured;
@@ -175,10 +173,7 @@ const FlowDiagram = () => {
           ...ins.map((el, i) => [el, fire(el, pulseIn[i], false), calm(el)]),
           ...outs.map((el, i) => [el, fire(el, pulseOut[i], true), calm(el)]),
         ];
-        hovers.forEach(([el, enter, leave]) => {
-          el.addEventListener('pointerenter', enter);
-          el.addEventListener('pointerleave', leave);
-        });
+        const offHovers = hovers.map(([el, enter, leave]) => on(el, { pointerenter: enter, pointerleave: leave }));
 
         // Wide: the lines draw on scroll, and the agents start once they are
         // drawn. Narrow: the agents work whenever the diagram is on screen.
@@ -225,10 +220,7 @@ const FlowDiagram = () => {
         return () => {
           watch.disconnect();
           loop.kill();
-          hovers.forEach(([el, enter, leave]) => {
-            el.removeEventListener('pointerenter', enter);
-            el.removeEventListener('pointerleave', leave);
-          });
+          offHovers.forEach((off) => off());
           [...ins, ...outs].forEach((el) => el.removeAttribute('data-live'));
           rows.forEach((row) => {
             const status = row.querySelector('.agent-status');

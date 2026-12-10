@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { SITE_URL } from './site.config.js'
+import { CONTACT, SITE_URL } from './site.config.js'
 
 const today = new Date().toISOString().slice(0, 10)
 
@@ -26,8 +26,8 @@ const llms = `# Grovix
 > Grovix builds AI workflows, WhatsApp automation and custom ERP and CRM software for small and medium-sized businesses, connected to the tools they already use: Tally, SAP Business One (SAP B1), spreadsheets and email.
 
 Website: ${SITE_URL}/
-Email: grovixoffical@gmail.com
-Phone: +91 98750 03040
+Email: ${CONTACT.email}
+Phone: ${CONTACT.phone}
 
 ## Services
 
@@ -63,10 +63,15 @@ Phone: +91 98750 03040
 - What happens after launch? Grovix trains the staff, monitors the system and keeps adding features.
 `
 
-// Fills in %SITE_URL% in index.html and writes the crawler files next to it.
+// Fills in %SITE_URL%, %EMAIL% and %PHONE% in index.html and writes the
+// crawler files next to it.
 const seoFiles = () => ({
   name: 'grovix-seo-files',
-  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
+  transformIndexHtml: (html) =>
+    html
+      .replaceAll('%SITE_URL%', SITE_URL)
+      .replaceAll('%EMAIL%', CONTACT.email)
+      .replaceAll('%PHONE%', CONTACT.phoneDial),
   generateBundle(options) {
     if (options.dir?.endsWith('dist-ssr')) return
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots })
@@ -78,4 +83,16 @@ const seoFiles = () => ({
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), seoFiles()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // The libraries go in a file of their own. They change far less often
+        // than the site's code, so after an update returning visitors download
+        // only the small site file and keep the libraries from their cache.
+        codeSplitting: {
+          groups: [{ name: 'vendor', test: /node_modules[\\/](react|react-dom|scheduler|gsap|@gsap|lenis)[\\/]/ }],
+        },
+      },
+    },
+  },
 })

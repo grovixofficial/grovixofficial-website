@@ -31,7 +31,9 @@ export default {
         heading: ['var(--font-display)'],
         sans: ['var(--font-sans)'],
         mono: ['var(--font-mono)'],
-        // Used only by the alternate intro (GrovixIntro.jsx).
+        // Used only by the alternate intro (GrovixIntro.jsx), which the page does
+        // not show. To bring it back, also import '@fontsource/bebas-neue' in
+        // src/main.jsx so the font is there.
         condensed: ["'Bebas Neue'", 'Impact', 'sans-serif'],
       },
       maxWidth: {

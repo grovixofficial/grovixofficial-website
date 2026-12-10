@@ -1,18 +1,9 @@
 import React, { useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
+import { gsap, useGSAP } from '../../lib/gsap';
+import { FINE_MOTION, MOTION } from '../../lib/media';
+import { on } from '../../lib/dom';
+import { CONTACT, NAV_LINKS, TALK_LABEL } from '../../config/site';
 import { drawLandscape, drawPixelWordmark } from '../hero/pixelLandscape';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const navigation = [
-  { label: 'Services', href: '#services' },
-  { label: 'Solutions', href: '#problem' },
-  { label: 'Work', href: '#work' },
-  { label: 'Approach', href: '#approach' },
-  { label: 'About', href: '#about' },
-];
 
 const columnTitle = 'text-sm font-semibold text-ink';
 const columnLink = 'link-line text-[15px] text-muted transition-colors duration-200 hover:text-ink';
@@ -46,7 +37,7 @@ const Footer = ({ onOpenContact }) => {
       media.addEventListener('change', draw);
 
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add(MOTION, () => {
         gsap.fromTo(
           markRef.current,
           { yPercent: 46 },
@@ -61,7 +52,7 @@ const Footer = ({ onOpenContact }) => {
       // The scene has depth: sky, wordmark and hills shift by different
       // amounts as the pointer crosses it.
       const strip = skyRef.current.parentElement;
-      mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      mm.add(FINE_MOTION, () => {
         const markX = gsap.quickTo(markRef.current, 'x', { duration: 0.9, ease: 'power3' });
         const hillsX = gsap.quickTo(hillsRef.current, 'x', { duration: 0.9, ease: 'power3' });
         gsap.set(hillsRef.current, { scale: 1.04 });
@@ -74,12 +65,7 @@ const Footer = ({ onOpenContact }) => {
           markX(0);
           hillsX(0);
         };
-        strip.addEventListener('pointermove', onMove);
-        strip.addEventListener('pointerleave', onLeave);
-        return () => {
-          strip.removeEventListener('pointermove', onMove);
-          strip.removeEventListener('pointerleave', onLeave);
-        };
+        return on(strip, { pointermove: onMove, pointerleave: onLeave });
       });
 
       return () => media.removeEventListener('change', draw);
@@ -97,7 +83,7 @@ const Footer = ({ onOpenContact }) => {
         <div className="lg:col-span-3">
           <p className={columnTitle}>Company</p>
           <ul className="mt-4 space-y-2.5">
-            {navigation.map((link) => (
+            {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a href={link.href} className={columnLink}>
                   {link.label}
@@ -111,18 +97,18 @@ const Footer = ({ onOpenContact }) => {
           <p className={columnTitle}>Contact</p>
           <ul className="mt-4 space-y-2.5">
             <li>
-              <a href="mailto:grovixoffical@gmail.com" className={columnLink}>
-                grovixoffical@gmail.com
+              <a href={CONTACT.emailHref} className={columnLink}>
+                {CONTACT.email}
               </a>
             </li>
             <li>
-              <a href="tel:+919875003040" className={columnLink}>
-                +91 98750 03040
+              <a href={CONTACT.phoneHref} className={columnLink}>
+                {CONTACT.phone}
               </a>
             </li>
             <li>
               <button type="button" onClick={onOpenContact} className={`${columnLink} text-left`}>
-                Let's talk
+                {TALK_LABEL}
               </button>
             </li>
           </ul>

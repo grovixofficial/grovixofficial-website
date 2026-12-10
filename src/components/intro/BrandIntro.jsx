@@ -1,8 +1,6 @@
 import React, { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-
-gsap.registerPlugin(useGSAP);
+import { gsap, useGSAP } from '../../lib/gsap';
+import { FINE, prefersStill } from '../../lib/media';
 
 /**
  * Opening sequence, played on every load (about three seconds):
@@ -27,7 +25,7 @@ const BrandIntro = ({ onComplete }) => {
       const root = rootRef.current;
       if (!root) return undefined;
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (prefersStill()) {
         onCompleteRef.current?.();
         setDone(true);
         return undefined;
@@ -53,7 +51,7 @@ const BrandIntro = ({ onComplete }) => {
         leanX((e.clientX / window.innerWidth - 0.5) * 26);
         leanY((e.clientY / window.innerHeight - 0.5) * 18);
       };
-      const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const fine = window.matchMedia(FINE).matches;
       if (fine) window.addEventListener('pointermove', onMove);
 
       const hurry = () => timelineRef.current?.timeScale(3.5);

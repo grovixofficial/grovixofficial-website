@@ -1,0 +1,66 @@
+/* Client quotes on phones (TestimonialsSection.jsx). */
+@layer components {
+  /* Client quotes on phones: a sideways row that snaps to each card, bled
+     out to the screen edges, and the bars that track it. */
+  @media (max-width: 767px) {
+    .quotes-track {
+      display: flex;
+      /* A grid item: without this it grows to fit the cards and never scrolls. */
+      min-width: 0;
+      gap: 0.75rem;
+      margin-inline: -1.25rem;
+      padding-inline: 1.25rem;
+      overflow-x: auto;
+      scroll-padding-inline: 1.25rem;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .quotes-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Each quote is a card. (The selector outranks the utility classes the
+       figure carries for the grid on wider screens.) */
+    .quotes-track > figure {
+      display: flex;
+      width: 84%;
+      flex-shrink: 0;
+      flex-direction: column;
+      justify-content: space-between;
+      scroll-snap-align: center;
+      border: 1px solid rgb(var(--line));
+      border-radius: 1rem;
+      background-color: rgb(var(--surface));
+      padding-block: 2rem;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 767px) {
+    .quotes-track {
+      margin-inline: -2rem;
+      padding-inline: 2rem;
+      scroll-padding-inline: 2rem;
+    }
+  }
+
+  /* A tall tap area around a thin bar. */
+  .quotes-bar {
+    display: flex;
+    height: 2.5rem;
+    width: 2.25rem;
+    align-items: center;
+  }
+
+  .quotes-bar span {
+    height: 3px;
+    width: 100%;
+    border-radius: 9999px;
+    background-color: rgb(var(--ink) / 0.16);
+    transition: background-color 300ms;
+  }
+
+  .quotes-bar[aria-current='true'] span {
+    background-color: rgb(var(--accent));
+  }
+}

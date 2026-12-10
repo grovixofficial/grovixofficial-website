@@ -1,0 +1,66 @@
+/*
+  Grovix design tokens
+  --------------------
+  The page is a sequence of colour blocks. Each section picks one surface
+  (.surface-light, .surface-dark or .surface-accent) and every colour class
+  inside it reads that surface's variables, so components never hard-code a
+  colour. Values are RGB channels so Tailwind can apply opacity: bg-accent/10.
+
+  Shape rule:  buttons and chips are pills, panels are 16px (rounded-2xl),
+               form fields are 8px (rounded-lg).
+  Layer rule:  page guide lines 30, header 40, phone menu 44 to 46 (scrim, sheet, bar), contact dialog 60, intro 100.
+*/
+:root,
+.surface-light {
+  --page: 246 246 243;
+  --sunken: 237 237 233;
+  --surface: 253 253 252;
+  --ink: 20 22 26;
+  --muted: 88 91 100;
+  --line: 219 219 213;
+  --accent: 47 79 210;
+  --accent-hover: 37 66 180;
+  --accent-ink: 47 79 210;
+  --accent-soft: 232 236 251;
+  --on-accent: 252 252 255;
+  --danger: 185 40 40;
+}
+
+.surface-dark {
+  --page: 13 15 19;
+  --sunken: 8 9 12;
+  --surface: 23 26 33;
+  --ink: 236 237 239;
+  --muted: 160 164 174;
+  --line: 42 46 56;
+  --accent: 61 92 224;
+  --accent-hover: 82 111 235;
+  --accent-ink: 146 168 255;
+  --accent-soft: 24 30 56;
+  --on-accent: 252 252 255;
+  --danger: 255 138 128;
+}
+
+/* Cobalt block: the accent becomes the background, so buttons flip to white. */
+.surface-accent {
+  --page: 47 79 210;
+  --sunken: 39 67 184;
+  --surface: 60 91 219;
+  --ink: 252 252 255;
+  --muted: 214 222 250;
+  --line: 96 122 228;
+  --accent: 252 252 255;
+  --accent-hover: 232 236 251;
+  --accent-ink: 252 252 255;
+  --accent-soft: 60 91 219;
+  --on-accent: 47 79 210;
+  --danger: 255 214 208;
+}
+
+:root {
+  color-scheme: light;
+
+  --font-display: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}

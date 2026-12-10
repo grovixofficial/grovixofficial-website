@@ -1,0 +1,170 @@
+/* The contact form (ContactModal.jsx). */
+@layer components {
+  /* Contact form.
+     Opening: the backdrop fades, the panel comes up, then the fields rise
+     one after another (--i is each one's place in the order). */
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-backdrop {
+      animation: contact-fade 250ms both;
+    }
+
+    .contact-panel {
+      animation: contact-up 550ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .contact-rise {
+      animation: contact-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(var(--i) * 55ms + 140ms);
+    }
+
+    .field-ok,
+    .form-done {
+      animation: contact-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .form-done::after {
+      animation: contact-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+    }
+  }
+
+  @keyframes contact-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes contact-up {
+    from {
+      opacity: 0;
+      transform: translateY(2.5rem);
+    }
+  }
+
+  @keyframes contact-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.9rem);
+    }
+  }
+
+  @keyframes contact-pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  @keyframes contact-ring {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+
+    to {
+      opacity: 0;
+      scale: 1.9;
+    }
+  }
+
+  /* One bar per detail of the form, filled in as each is completed. */
+  .form-steps {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .form-steps span {
+    height: 3px;
+    flex: 1;
+    border-radius: 9999px;
+    background-color: rgb(var(--ink) / 0.14);
+    transition: background-color 350ms;
+  }
+
+  .form-steps span.is-on {
+    background-color: rgb(var(--accent));
+  }
+
+  /* What the enquiry is about: one pill per choice, over a hidden radio. */
+  .topic-chip span {
+    display: inline-flex;
+    min-height: 2.5rem;
+    cursor: pointer;
+    align-items: center;
+    border: 1px solid rgb(var(--line));
+    border-radius: 9999px;
+    background-color: rgb(var(--surface));
+    padding: 0.4rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: rgb(var(--ink));
+    transition: background-color 200ms, border-color 200ms, color 200ms, scale 200ms;
+  }
+
+  .topic-chip span:active {
+    scale: 0.96;
+  }
+
+  /* Phones: a little tighter, so two fit on a line. */
+  @media (max-width: 639px) {
+    .topic-chip span {
+      padding-inline: 0.8rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .topic-chip input:not(:checked) + span:hover {
+      border-color: rgb(var(--accent-ink));
+    }
+  }
+
+  .topic-chip input:checked + span {
+    border-color: rgb(var(--accent));
+    background-color: rgb(var(--accent));
+    color: rgb(var(--on-accent));
+  }
+
+  .topic-chip input:focus-visible + span {
+    outline: 2px solid rgb(var(--accent-ink));
+    outline-offset: 2px;
+  }
+
+  fieldset:disabled .topic-chip span {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  /* The send button's arrow steps in once all four details are good. */
+  .form-send-arrow {
+    margin-left: -1.5rem;
+    opacity: 0;
+    transition: margin-left 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms;
+  }
+
+  .form-send[data-ready='true'] .form-send-arrow {
+    margin-left: 0;
+    opacity: 1;
+  }
+
+  /* Sent: a tick on a cobalt disc, with one ring going out from it. */
+  .form-done {
+    position: relative;
+    display: grid;
+    height: 3.25rem;
+    width: 3.25rem;
+    place-items: center;
+    border-radius: 9999px;
+    background-color: rgb(var(--accent));
+    color: rgb(var(--on-accent));
+  }
+
+  .form-done::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px rgb(var(--accent));
+    opacity: 0;
+  }
+}
