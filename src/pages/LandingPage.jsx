@@ -2,8 +2,8 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '../lib/gsap';
 import { FINE_MOTION, MOTION, prefersStill } from '../lib/media';
-import { HEADER_OFFSET } from '../lib/scroll';
 import { on } from '../lib/dom';
+import { pageTransition } from '../components/common/pageTransition';
 
 import Header from '../components/sections/Header';
 import MobileMenu from '../components/sections/MobileMenu';
@@ -93,8 +93,14 @@ const LandingPage = () => {
 
       const el = document.querySelector(id);
       if (!el) return;
-      if (lenis) lenis.scrollTo(el, { offset: HEADER_OFFSET });
-      else el.scrollIntoView();
+
+      // The skip link only steps past the header; it is not a page change.
+      if (link.classList.contains('skip-link')) {
+        if (lenis) lenis.scrollTo(el);
+        else el.scrollIntoView();
+        return;
+      }
+      pageTransition(el);
     };
 
     const offClick = on(document, { click: handleAnchorClick });

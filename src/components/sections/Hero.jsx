@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight, MousePointer2 } from 'lucide-react';
 import { gsap, useGSAP } from '../../lib/gsap';
 import { FINE, MOTION, STILL } from '../../lib/media';
-import { HEADER_OFFSET, scrollToTarget } from '../../lib/scroll';
+import { scrollToTarget } from '../../lib/scroll';
 import { on } from '../../lib/dom';
 import TalkButton from '../common/TalkButton';
 import { createPixelMark } from '../hero/pixelMark';
@@ -233,7 +233,7 @@ const Hero = ({ onOpenContact, onOpenProjects, ready = true }) => {
     }
     if (!followOn.current) return;
     const target = document.querySelector('#work');
-    if (!scrollToTarget(target, { offset: HEADER_OFFSET })) target?.scrollIntoView();
+    if (!scrollToTarget(target)) target?.scrollIntoView();
   };
 
   return (

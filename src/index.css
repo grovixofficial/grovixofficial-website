@@ -25,6 +25,7 @@
 @import './styles/quotes.css';
 @import './styles/controls.css';
 @import './styles/pc.css';
+@import './styles/faq-thread.css';
 
 /* Keyframes, the intro, the skip link and the reduced-motion switch. */
 @import './styles/global.css';

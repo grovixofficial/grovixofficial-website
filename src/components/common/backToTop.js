@@ -1,6 +1,7 @@
 import { gsap } from '../../lib/gsap';
 import { prefersStill } from '../../lib/media';
 import { scrollToTarget } from '../../lib/scroll';
+import { el as node } from '../../lib/dom';
 
 /**
  * "Back to top" as a line transition:
@@ -25,12 +26,6 @@ const jumpTop = () => {
 
 // Keyboard focus follows the page up, to the first control in the header.
 const focusTop = () => document.querySelector('header a, header button')?.focus({ preventScroll: true });
-
-const node = (tag, styles = {}) => {
-  const el = document.createElement(tag);
-  Object.assign(el.style, styles);
-  return el;
-};
 
 export const backToTop = () => {
   if (running) return;

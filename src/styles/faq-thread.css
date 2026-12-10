@@ -1,0 +1,43 @@
+/* The FAQ thread's first play (FaqSection.jsx): the visitor's question is
+   typed with a cursor, then Grovix "is typing" before the answer appears. */
+@layer components {
+  /* Takes no width of its own, so moving it between letters shifts nothing. */
+  .faq-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-right: -2px;
+    vertical-align: -0.16em;
+    border-radius: 1px;
+    background-color: rgb(var(--accent));
+  }
+
+  .faq-typing span {
+    height: 6px;
+    width: 6px;
+    border-radius: 9999px;
+    background-color: rgb(var(--muted));
+    animation: faq-dot 1s ease-in-out infinite;
+  }
+
+  .faq-typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .faq-typing span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes faq-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}

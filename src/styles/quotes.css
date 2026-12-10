@@ -36,6 +36,21 @@
     }
   }
 
+  /* Depth while swiping: the card in the middle is full size, the ones either
+     side sit back a little and dim, and they trade places as the finger moves
+     the row. Driven by the row's own scroll, so it follows the swipe and its
+     momentum exactly. `filter` dims rather than `opacity`, which the page's
+     reveal animation already uses on these cards. Browsers without
+     scroll-driven animations keep the flat row. */
+  @supports (animation-timeline: view()) {
+    @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+      .quotes-track > figure {
+        animation: quote-focus linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+
   @media (min-width: 640px) and (max-width: 767px) {
     .quotes-track {
       margin-inline: -2rem;
@@ -62,5 +77,17 @@
 
   .quotes-bar[aria-current='true'] span {
     background-color: rgb(var(--accent));
+  }
+}
+
+@keyframes quote-focus {
+  0%,
+  100% {
+    scale: 0.9;
+    filter: opacity(0.5);
+  }
+  50% {
+    scale: 1;
+    filter: opacity(1);
   }
 }

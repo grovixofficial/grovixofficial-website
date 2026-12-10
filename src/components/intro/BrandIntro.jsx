@@ -1,19 +1,29 @@
 import React, { useRef, useState } from 'react';
 import { gsap, useGSAP } from '../../lib/gsap';
 import { FINE, prefersStill } from '../../lib/media';
-import { SHEET_EDGE, floodScale } from '../../lib/sheet';
 
 /**
- * Opening sequence, played on every load (about three seconds):
+ * Opening sequence, played on every load (under four seconds):
  *   1. the cobalt brand dot pops in at the centre of a dark screen
  *   2. it runs along the baseline and the letters of "grovix" rise behind it
- *   3. it lands as the full stop of the wordmark, then grows until it floods
- *      the screen
- *   4. the cobalt sheet lifts away with a curved edge and the hero starts
+ *   3. it lands as the full stop of the wordmark
+ *   4. one thick cobalt brush line paints the screen in three sweeps
+ *   5. the page starts underneath and the line is wiped away from where it
+ *      began, so the hero shows through from the top down
  *
  * The lockup leans towards the pointer while it is on screen. A click, a key
  * press or the Skip button fast-forwards. With reduced motion it is skipped.
  */
+
+// The brush line, in a 1000 x 1000 box stretched to the screen. Three sweeps
+// (right, back left, right again) joined by U-turns. With BRUSH_WIDTH each
+// sweep overlaps the next and the outer ones pass the top and bottom edges,
+// so together they cover the whole screen. Both ends sit far enough off
+// screen that the round cap of an empty line never shows.
+const BRUSH_PATH =
+  'M -260 150 C 200 90, 700 210, 1000 150 C 1230 150, 1230 500, 1000 500 ' +
+  'C 700 560, 300 440, 0 500 C -230 500, -230 850, 0 850 C 300 790, 700 910, 1260 850';
+const BRUSH_WIDTH = 420;
 const BrandIntro = ({ onComplete }) => {
   const [done, setDone] = useState(false);
   const rootRef = useRef(null);
@@ -38,12 +48,13 @@ const BrandIntro = ({ onComplete }) => {
 
       const lockup = root.querySelector('.intro-lockup');
       const dot = root.querySelector('.intro-dot');
-      const flood = root.querySelector('.intro-flood');
+      const brush = root.querySelector('.intro-brush path');
       const letters = root.querySelectorAll('.intro-letter');
       let cancelled = false;
 
       gsap.set(letters, { yPercent: 115 });
       gsap.set(dot, { scale: 0 });
+      gsap.set(brush, { drawSVG: '0% 0%' });
 
       // The lockup leans a little towards the pointer.
       const leanX = gsap.quickTo(lockup, 'x', { duration: 0.6, ease: 'power3' });
@@ -80,18 +91,11 @@ const BrandIntro = ({ onComplete }) => {
           // The dot lands with a small squash.
           .to(dot, { scaleX: 1.3, scaleY: 0.78, duration: 0.09, ease: 'power1.out' }, 'write+=0.68')
           .to(dot, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'back.out(3)' })
-          .addLabel('flood', 'write+=1.12')
-          .call(
-            () => {
-              const box = dot.getBoundingClientRect();
-              gsap.set(flood, { width: box.width, height: box.height, x: box.left, y: box.top, autoAlpha: 1 });
-              gsap.to(flood, { scale: floodScale(box), duration: 0.55, ease: 'power3.in' });
-            },
-            null,
-            'flood'
-          )
-          .to(root.querySelector('.intro-skip'), { autoAlpha: 0, duration: 0.2 }, 'flood')
-          .addLabel('lift', 'flood+=0.58')
+          // The brush line paints the screen cobalt.
+          .addLabel('paint', 'write+=1.12')
+          .to(brush, { drawSVG: '0% 100%', duration: 0.85, ease: 'power2.inOut' }, 'paint')
+          .to(root.querySelector('.intro-skip'), { autoAlpha: 0, duration: 0.2 }, 'paint')
+          .addLabel('wipe', 'paint+=0.87')
           .call(
             () => {
               // The screen is cobalt now: drop the pieces and start the page.
@@ -99,9 +103,10 @@ const BrandIntro = ({ onComplete }) => {
               onCompleteRef.current?.();
             },
             null,
-            'lift'
+            'wipe'
           )
-          .to(root, { yPercent: -125, duration: 0.8, ease: 'power4.inOut' }, 'lift');
+          // The line is wiped away from where it began.
+          .to(brush, { drawSVG: '100% 100%', duration: 1, ease: 'power2.inOut' }, 'wipe+=0.05');
       };
 
       const fontReady = document.fonts?.load("800 64px 'Outfit Variable'") ?? Promise.resolve();
@@ -142,17 +147,20 @@ const BrandIntro = ({ onComplete }) => {
         <span className="intro-dot ml-[0.07em] h-[0.2em] w-[0.2em] shrink-0 rounded-full bg-accent" />
       </div>
 
-      {/* Grows out of the dot until the whole screen is cobalt. */}
-      <span aria-hidden="true" className="intro-flood invisible fixed left-0 top-0 rounded-full bg-accent" />
-
-      {/* Curved trailing edge of the sheet as it lifts. */}
+      {/* The brush line that paints the screen and is then wiped away. */}
       <svg
         aria-hidden="true"
-        viewBox="0 0 100 100"
+        viewBox="0 0 1000 1000"
         preserveAspectRatio="none"
-        className="intro-edge pointer-events-none absolute inset-x-0 top-[calc(100%-1px)] hidden h-[25%] w-full"
+        className="intro-brush pointer-events-none absolute inset-0 h-full w-full"
       >
-        <path d={SHEET_EDGE} />
+        <path
+          d={BRUSH_PATH}
+          fill="none"
+          strokeWidth={BRUSH_WIDTH}
+          strokeLinecap="round"
+          style={{ stroke: 'rgb(var(--accent))' }}
+        />
       </svg>
 
       <button

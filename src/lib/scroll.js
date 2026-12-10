@@ -1,8 +1,9 @@
 // The page scrolls through Lenis (set up in LandingPage) when motion is
 // allowed, and natively when it is not. These helpers cover both.
 
-// Anchor targets stop this far below the top, clear of the fixed header.
-export const HEADER_OFFSET = -72;
+// Anchor targets clear the fixed header through `scroll-margin-top` on
+// section[id] (base.css). Lenis and native scrolling both honour it, so the
+// calls below pass no offset of their own; adding one would count it twice.
 
 const smooth = () => (typeof window === 'undefined' ? null : window.__lenis);
 

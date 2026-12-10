@@ -7,7 +7,10 @@ import invoiceCover from '../assets/work/invoice.jpg';
  * The four systems shown on the page. The work cards (SelectedWork) and the
  * computer on the desk in the hero (components/pc) both read this list.
  *
- * The covers are illustrations of what each system does, drawn for this page.
+ * The covers show what each system does. Neeta is a real screenshot of the
+ * client's ERP (user name and an expired-key banner removed). BillGenie,
+ * Tally and invoice are generated device mockups whose screens are
+ * placeholder UI, not the real software.
  */
 export const PROJECTS = [
   {
@@ -16,7 +19,7 @@ export const PROJECTS = [
     title: 'Neeta Engineering',
     tone: 'surface-dark',
     cover: neetaCover,
-    alt: 'Illustration of a stock allocation grid with a delivery challan lifted out of it',
+    alt: 'The Neeta Engineering ERP dashboard, with its operations and inventory menu shown up close',
     desc: 'Live inventory, delivery challans and GST invoicing in one manufacturing ERP.',
     pipeline: ['Material inward (CR)', 'Stock allocation', 'Delivery challan', 'GST and bonds'],
     tech: ['React', 'Node.js', 'MongoDB', 'Gemini AI'],
@@ -27,7 +30,7 @@ export const PROJECTS = [
     title: 'BillGenie',
     tone: 'surface-accent',
     cover: billgenieCover,
-    alt: 'Illustration of GST invoices fanned over a double-entry ledger',
+    alt: 'Laptop showing an invoice screen, beside a debit and credit ledger card',
     desc: 'GST invoices, BOM manufacturing and double-entry ledgers in one suite.',
     pipeline: ['Order and quotation', 'BOM production', 'GST and SAP B1', 'Ledger sync'],
     tech: ['React', 'Node.js', 'MongoDB', 'REST APIs'],
@@ -38,7 +41,7 @@ export const PROJECTS = [
     title: 'Logistics and Tally Prime bridge',
     tone: 'surface-light work-face-paper',
     cover: tallyCover,
-    alt: 'Illustration of a dispatch manifest syncing both ways with Tally Prime',
+    alt: 'Tablet with a dispatch checklist syncing both ways with accounts on a laptop',
     desc: 'Dispatch, GST billing and accounts with a two-way sync to Tally Prime.',
     pipeline: ['Dispatch manifest', 'Stock reservation', 'SAP B1 sync', 'Tally XML write'],
     tech: ['TypeScript', 'FastAPI', 'PostgreSQL', 'Tally XML'],
@@ -49,7 +52,7 @@ export const PROJECTS = [
     title: 'Invoice extraction and PO intake',
     tone: 'surface-dark',
     cover: invoiceCover,
-    alt: 'Illustration of a scanned vendor invoice with its fields matched to a purchase order',
+    alt: 'Phone scanning a paper vendor invoice, its lines checked off against a purchase order',
     desc: 'AI reads vendor invoices and checks every line against its purchase order.',
     pipeline: ['Invoice intake', 'OCR extraction', 'PO reconciliation', 'ERP posting'],
     tech: ['Python', 'FastAPI', 'Document OCR', 'SAP B1 API'],

@@ -181,8 +181,30 @@ const SelectedWork = () => {
         deal.eventCallback('onUpdate', mark);
         mark();
 
+        // Fit the pile between the progress bars and the big word, whatever
+        // the phone's height: centre it in that band and, if the tallest card
+        // would not fit, shrink the cards (--fit scales .work-tilt). The room
+        // above the band is for the cards that sink back behind the top one.
+        const pin = section.querySelector('.work-pin');
+        const word = section.querySelector('.work-word');
+        const progress = section.querySelector('.work-progress');
+        const fit = () => {
+          const origin = pin.getBoundingClientRect().top;
+          const top = progress.getBoundingClientRect().bottom - origin + 50;
+          const bottom = word.getBoundingClientRect().top - origin - 12;
+          const tallest = Math.max(...items.map((item) => item.offsetHeight));
+          track.style.setProperty('--fit', Math.min(1, (bottom - top) / tallest).toFixed(3));
+          items.forEach((item) => (item.style.top = `${(top + bottom) / 2}px`));
+        };
+        fit();
+        // Text wraps differently once the display font is in.
+        document.fonts?.ready.then(fit);
+        const offResize = on(window, { resize: fit });
+
         return () => {
-          gsap.set(items, { clearProps: 'transform,pointerEvents' });
+          offResize();
+          gsap.set(items, { clearProps: 'transform,pointerEvents,top' });
+          track.style.removeProperty('--fit');
           bars.forEach((bar) => bar.classList.remove('is-on'));
         };
       });

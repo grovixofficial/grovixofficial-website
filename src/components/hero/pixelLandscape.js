@@ -6,6 +6,7 @@
  *
  *   day    the view through the window behind the monitor in the hero
  *   night  the strip of hills along the bottom of the footer
+ *   dusk   the same footer sky a little earlier; it fades to night on scroll
  *
  * Shapes are drawn with clean edges in flat colours, the way pixel art is
  * made by hand, with no dithering in the landscape.
@@ -28,6 +29,18 @@ const THEMES = {
     clouds: 5,
     stars: 0,
     hills: ['#A9B9F0', '#7C93E2', '#4E69CF', '#2E46A8', '#1A2A74', '#0F1A4A'],
+  },
+  // The footer sky as it arrives: the last light of the day, fading to night.
+  // Same seed and same star count as night, so the clouds sit in the same
+  // places and the two cross-fade cleanly. Its stars are barely out yet.
+  dusk: {
+    sky: ['#141B3D', '#1A2558', '#22327A', '#2E46A8', '#4E69CF', '#8C8FD6', '#D9B8B4', '#EFCFB2'],
+    sun: '#FFE9D2',
+    cloud: ['#E7B9A6', '#9A86B8', '#3B4A97'],
+    clouds: 2,
+    stars: 0.0035,
+    starColors: ['#3A4C9C', '#26357E'],
+    hills: ['#243A9C', '#1C2D7C', '#15225E', '#101942', '#0B112B', '#080A14'],
   },
   night: {
     sky: ['#0D0F13', '#0D0F13', '#0E1220', '#101833', '#14204A', '#192A66', '#203688', '#2A45B0'],
@@ -113,11 +126,12 @@ export const drawLandscape = (
 
     // Stars at night: single pixels, a few of them brighter.
     if (t.stars) {
+      const [bright, dim] = (t.starColors ?? ['#E4E9FF', '#7D8FD8']).map(hex);
       const count = Math.round(width * hz * t.stars);
       for (let i = 0; i < count; i += 1) {
         const x = Math.floor(rand() * width);
         const y = Math.floor(rand() * hz * 0.62);
-        put(x, y, rand() < 0.25 ? hex('#E4E9FF') : hex('#7D8FD8'));
+        put(x, y, rand() < 0.25 ? bright : dim);
       }
     }
 
@@ -295,4 +309,95 @@ export const drawPixelWordmark = (
   }
 
   ctx.putImageData(image, 0, 0);
+};
+
+const STAR = '228 233 255';
+
+/**
+ * The live part of the night sky, on its own transparent canvas at the same
+ * pixel size as the landscape: a handful of stars that twinkle, and now and
+ * then a shooting star that crosses behind the wordmark. Runs at a stepped
+ * 15 frames a second, the way pixel art moves, and only between start() and
+ * stop(), so the caller can pause it while the footer is off screen.
+ */
+export const runNightSky = (canvas, { width, height, horizon = 0.7, seed = 9 }) => {
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const rand = random(seed * 7 + 1);
+  const hz = Math.round(height * horizon);
+
+  const stars = Array.from({ length: Math.round(width / 24) }, () => ({
+    x: Math.floor(rand() * width),
+    y: Math.floor(rand() * hz * 0.55),
+    phase: rand() * Math.PI * 2,
+    speed: 0.7 + rand() * 1.6,
+    big: rand() < 0.3,
+  }));
+
+  const dot = (x, y, alpha) => {
+    ctx.fillStyle = `rgb(${STAR} / ${Math.max(0, Math.min(1, alpha)).toFixed(2)})`;
+    ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  };
+
+  let meteor = null;
+  let wait = 2 + rand() * 3;
+  let last = 0;
+  let raf = 0;
+
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    if (last && now - last < 66) return;
+    const dt = last ? (now - last) / 1000 : 0;
+    last = now;
+    const t = now / 1000;
+    ctx.clearRect(0, 0, width, height);
+
+    stars.forEach((s) => {
+      const a = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      dot(s.x, s.y, a);
+      // The brightest ones flare into a small cross at their peak.
+      if (s.big && a > 0.75) {
+        const arm = (a - 0.75) * 2.4;
+        dot(s.x - 1, s.y, arm);
+        dot(s.x + 1, s.y, arm);
+        dot(s.x, s.y - 1, arm);
+        dot(s.x, s.y + 1, arm);
+      }
+    });
+
+    wait -= dt;
+    if (!meteor && wait <= 0) {
+      meteor = { x: width * (0.45 + rand() * 0.5), y: Math.floor(rand() * hz * 0.2), age: 0 };
+    }
+    if (meteor) {
+      meteor.age += dt;
+      const p = meteor.age / 0.8;
+      if (p >= 1) {
+        meteor = null;
+        wait = 6 + rand() * 8;
+      } else {
+        // Down and to the left, a short tail behind the head, fading out at the end.
+        const travel = width * 0.28 * p;
+        const hx = meteor.x - travel;
+        const hy = meteor.y + travel * 0.42;
+        const fade = p < 0.7 ? 1 : (1 - p) / 0.3;
+        const tail = Math.max(6, Math.round(width / 40));
+        for (let i = 0; i < tail; i += 1) dot(hx + i, hy - i * 0.42, (1 - i / tail) * fade);
+      }
+    }
+  };
+
+  return {
+    start() {
+      if (raf) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    },
+    stop() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      ctx.clearRect(0, 0, width, height);
+    },
+  };
 };

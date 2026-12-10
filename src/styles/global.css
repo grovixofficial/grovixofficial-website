@@ -23,21 +23,15 @@
   }
 }
 
-/* Brand intro, once the dot has flooded the screen: a plain cobalt sheet with
-   a curved trailing edge. */
+/* Brand intro, once the brush line covers the screen: only the line is left,
+   so the page shows wherever the line is erased. */
 .intro-root.is-flooded {
-  background-color: rgb(var(--accent));
+  background-color: transparent;
 }
 
 .intro-root.is-flooded .intro-lockup,
-.intro-root.is-flooded .intro-flood,
 .intro-root.is-flooded .intro-skip {
   display: none;
-}
-
-.intro-root.is-flooded .intro-edge {
-  display: block;
-  fill: rgb(var(--accent));
 }
 
 /* Intro artwork starts hidden so nothing flashes before GSAP takes over.

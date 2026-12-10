@@ -5,3 +5,11 @@ export const on = (target, handlers) => {
   list.forEach(([type, fn]) => target.addEventListener(type, fn));
   return () => list.forEach(([type, fn]) => target.removeEventListener(type, fn));
 };
+
+// A new element with inline styles, for the short-lived layers that full-screen
+// transitions draw: el('div', { position: 'fixed' }).
+export const el = (tag, styles = {}) => {
+  const node = document.createElement(tag);
+  Object.assign(node.style, styles);
+  return node;
+};

@@ -1,9 +1,9 @@
 import React, { useRef } from 'react';
-import { gsap, useGSAP } from '../../lib/gsap';
+import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { FINE_MOTION, MOTION } from '../../lib/media';
 import { on } from '../../lib/dom';
 import { CONTACT, NAV_LINKS, TALK_LABEL } from '../../config/site';
-import { drawLandscape, drawPixelWordmark } from '../hero/pixelLandscape';
+import { drawLandscape, drawPixelWordmark, runNightSky } from '../hero/pixelLandscape';
 import { backToTop } from '../common/backToTop';
 
 const columnTitle = 'text-sm font-semibold text-ink';
@@ -12,25 +12,43 @@ const columnLink = 'link-line text-[15px] text-muted transition-colors duration-
 const Footer = ({ onOpenContact }) => {
   const footerRef = useRef(null);
   const skyRef = useRef(null);
+  const duskRef = useRef(null);
+  const starsRef = useRef(null);
   const markRef = useRef(null);
   const hillsRef = useRef(null);
   const stripRef = useRef(null);
 
   // The page closes on a strip of generated pixel hills at night. The wordmark
   // stands behind them and rises like the moon as the footer arrives; its dot
-  // is the moon. Three stacked canvases: sky, wordmark, hills.
+  // is the moon. As it rises, the sky goes from dusk to night, the stars come
+  // out and twinkle, and now and then one falls. Stacked canvases, back to
+  // front: night sky, dusk sky, live stars, wordmark, hills.
   useGSAP(
     () => {
       const horizon = 0.7;
+      const seed = 9;
+      let size = null;
+      let stars = null;
+      let starsOn = false;
+
+      const startStars = () => {
+        stars?.stop();
+        stars = runNightSky(starsRef.current, { ...size, horizon, seed });
+        if (starsOn) stars.start();
+      };
+
       const draw = () => {
         const box = skyRef.current.getBoundingClientRect();
         if (!box.width || !box.height) return;
         const width = box.width < 700 ? 360 : 720;
         const height = Math.round((width * box.height) / box.width);
-        const shared = { width, height, horizon, theme: 'night', seed: 9 };
-        drawLandscape(skyRef.current, { ...shared, layer: 'sky' });
-        drawLandscape(hillsRef.current, { ...shared, layer: 'hills' });
+        size = { width, height };
+        const shared = { width, height, horizon, seed, layer: 'sky' };
+        drawLandscape(skyRef.current, { ...shared, theme: 'night' });
+        drawLandscape(duskRef.current, { ...shared, theme: 'dusk' });
+        drawLandscape(hillsRef.current, { ...shared, theme: 'night', layer: 'hills' });
         drawPixelWordmark(markRef.current, { width, height, baseline: horizon - 0.15 });
+        if (stars) startStars();
       };
       draw();
       // The letters need the display font; redraw once it is in.
@@ -38,17 +56,32 @@ const Footer = ({ onOpenContact }) => {
       const media = window.matchMedia('(min-width: 700px)');
       media.addEventListener('change', draw);
 
+      // With reduced motion the dusk layer stays hidden (see its class): a
+      // still night sky, no twinkle, no falling stars.
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        gsap.fromTo(
-          markRef.current,
-          { yPercent: 46 },
-          {
-            yPercent: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: stripRef.current, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
-          }
-        );
+        const scrub = { trigger: stripRef.current, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 };
+        gsap.fromTo(markRef.current, { yPercent: 46 }, { yPercent: 0, ease: 'none', scrollTrigger: scrub });
+        gsap.fromTo(duskRef.current, { opacity: 1 }, { opacity: 0, ease: 'none', scrollTrigger: { ...scrub } });
+        gsap.fromTo(starsRef.current, { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { ...scrub } });
+
+        if (size) startStars();
+        // Only animate while the strip is on screen.
+        ScrollTrigger.create({
+          trigger: stripRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: ({ isActive }) => {
+            starsOn = isActive;
+            if (isActive) stars?.start();
+            else stars?.stop();
+          },
+        });
+        return () => {
+          stars?.stop();
+          stars = null;
+          starsOn = false;
+        };
       });
 
       // The scene has depth: sky, wordmark and hills shift by different
@@ -133,10 +166,16 @@ const Footer = ({ onOpenContact }) => {
         </a>
       </div>
 
-      {/* Sky, wordmark and hills, back to front. The strip is interactive, so it takes pointer events. */}
+      {/* Night sky, dusk sky, live stars, wordmark and hills, back to front.
+          The strip is interactive, so it takes pointer events. */}
       <div ref={stripRef} aria-hidden="true" className="relative h-[clamp(230px,37vw,540px)] overflow-hidden">
-        {[skyRef, markRef, hillsRef].map((ref, i) => (
-          <canvas key={i} ref={ref} className="absolute inset-0 h-full w-full" style={{ imageRendering: 'pixelated' }} />
+        {[skyRef, duskRef, starsRef, markRef, hillsRef].map((ref, i) => (
+          <canvas
+            key={i}
+            ref={ref}
+            className={`absolute inset-0 h-full w-full ${ref === duskRef ? 'opacity-0' : ''}`}
+            style={{ imageRendering: 'pixelated' }}
+          />
         ))}
       </div>
     </footer>

@@ -393,10 +393,16 @@
       --card: min(78vw, 20rem, 43svh);
       position: absolute;
       left: calc(50% - var(--card) / 2);
+      /* A fallback: SelectedWork sets the real centre, between the headline
+         and the big word, and shrinks the cards (--fit) if they would not fit. */
       top: 51.5%;
       width: var(--card);
       pointer-events: auto;
       will-change: transform;
+    }
+
+    .work-tilt {
+      scale: var(--fit, 1);
     }
   }
 
