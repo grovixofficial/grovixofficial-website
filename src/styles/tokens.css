@@ -61,10 +61,11 @@
 :root {
   color-scheme: light;
 
-  /* Faces are declared in styles/fonts.css. */
-  --font-display: 'Timeless Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-sans: 'Timeless Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-statement: 'Timeless Grotesk', 'Timeless Sans', system-ui, sans-serif;
+  /* Faces load in main.jsx (and styles/fonts.css for Caveat). Statements are
+     the display face set light. */
+  --font-display: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-statement: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-hand: 'Caveat', 'Segoe Print', cursive;
   /* The grovix wordmark only. */
   --font-brand: 'Outfit Variable', 'Outfit', system-ui, sans-serif;

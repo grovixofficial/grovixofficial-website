@@ -80,9 +80,10 @@ const seoFiles = () => ({
   },
 })
 
-// The two cuts of Timeless Sans the first screen is set in start downloading
-// with the page, so the headline does not swap fonts after it appears.
-const PRELOAD_FONTS = /TimelessSans-(Regular|W537)-[\w-]+\.woff2$/
+// The Latin files of the two faces the first screen is set in (Bricolage
+// Grotesque for the headline, Geist for the text) start downloading with the
+// page, so the headline does not swap fonts after it appears.
+const PRELOAD_FONTS = /(bricolage-grotesque-latin-opsz-normal|geist-latin-wght-normal)-[\w-]+\.woff2$/
 const preloadFonts = () => ({
   name: 'grovix-preload-fonts',
   transformIndexHtml: {
