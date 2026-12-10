@@ -80,9 +80,26 @@ const seoFiles = () => ({
   },
 })
 
+// The two cuts of Timeless Sans the first screen is set in start downloading
+// with the page, so the headline does not swap fonts after it appears.
+const PRELOAD_FONTS = /TimelessSans-(Regular|W537)-[\w-]+\.woff2$/
+const preloadFonts = () => ({
+  name: 'grovix-preload-fonts',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, ctx) {
+      if (!ctx.bundle) return html
+      const tags = Object.keys(ctx.bundle)
+        .filter((file) => PRELOAD_FONTS.test(file))
+        .map((file) => `    <link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`)
+      return tags.length ? html.replace('</head>', `${tags.join('\n')}\n  </head>`) : html
+    },
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), seoFiles()],
+  plugins: [react(), seoFiles(), preloadFonts()],
   build: {
     rolldownOptions: {
       output: {

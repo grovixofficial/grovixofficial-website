@@ -24,8 +24,10 @@ const cursors = [
  *   1. the Grovix mark assembles out of pixels under the headline
  *   2. the copy leaves, the mark lifts, then breaks apart into the wordmark
  *   3. the whole screen pulls back and turns out to be a display on a desk
+ *   4. on the desk, the display opens up into our projects (components/pc):
+ *      a label follows the pointer over it, or a button shows on touch screens
  */
-const Hero = ({ onOpenContact, ready = true }) => {
+const Hero = ({ onOpenContact, onOpenProjects, ready = true }) => {
   const sectionRef = useRef(null);
   const screenRef = useRef(null);
   const worldRef = useRef(null);
@@ -36,6 +38,10 @@ const Hero = ({ onOpenContact, ready = true }) => {
   const scrimRef = useRef(null);
   const introRef = useRef(null);
   const followOn = useRef(false);
+  // What the label by the pointer offers: 'work', 'pc' or nothing.
+  const followMode = useRef(null);
+  // True once the camera has pulled all the way back to the desk.
+  const deskOn = useRef(false);
   const readyRef = useRef(ready);
   readyRef.current = ready;
 
@@ -74,17 +80,23 @@ const Hero = ({ onOpenContact, ready = true }) => {
           }
 
           const cam = { z: 0 };
-          const pointer = { inside: false };
+          const pointer = { inside: false, overScreen: false };
 
           // Draw only while the hero is on screen.
           let running = false;
           const tick = (_time, deltaTime) => {
             scene.render(deltaTime / 1000);
-            const active = pointer.inside && scene.state.scatter > 0.7 && cam.z < 0.1;
-            if (active !== followOn.current) {
-              followOn.current = active;
-              screen.style.cursor = active ? 'pointer' : '';
-              gsap.to(followRef.current, { autoAlpha: active ? 1 : 0, scale: active ? 1 : 0.7, duration: 0.25 });
+            // While the wordmark is up the label offers the work; once the
+            // screen sits on the desk, hovering it offers the projects.
+            const word = pointer.inside && scene.state.scatter > 0.7 && cam.z < 0.1;
+            const pc = pointer.overScreen && deskOn.current;
+            const mode = pc ? 'pc' : word ? 'work' : null;
+            if (mode !== followMode.current) {
+              followMode.current = mode;
+              followOn.current = mode === 'work';
+              screen.style.cursor = mode ? 'pointer' : '';
+              if (mode) followRef.current.dataset.mode = mode;
+              gsap.to(followRef.current, { autoAlpha: mode ? 1 : 0, scale: mode ? 1 : 0.7, duration: 0.25 });
             }
           };
           const visibility = new IntersectionObserver(([entry]) => {
@@ -107,6 +119,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
             const onMove = (e) => {
               const box = section.getBoundingClientRect();
               pointer.inside = true;
+              pointer.overScreen = screen.contains(e.target);
               followX(e.clientX - box.left);
               followY(e.clientY - box.top);
               if (cam.z < 0.01) scene.setPointer(e.clientX - box.left, e.clientY - box.top);
@@ -114,6 +127,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
             };
             const onLeave = () => {
               pointer.inside = false;
+              pointer.overScreen = false;
               scene.clearPointer();
             };
             removePointer = on(section, { pointermove: onMove, pointerleave: onLeave });
@@ -153,6 +167,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
             screen.style.borderRadius = `${(7 * clamp01(cam.z * 3)) / s}px`;
             world.style.transform = `translate3d(0, ${y}px, 0) scale(${s / SCREEN})`;
             world.style.visibility = cam.z > 0.002 ? 'visible' : 'hidden';
+            deskOn.current = cam.z > 0.92;
             glareRef.current.style.opacity = clamp01(cam.z) * 0.6;
             scrimRef.current.style.opacity = clamp01(cam.z * 2.5);
           };
@@ -178,6 +193,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
             .to('.hero-cursor', { autoAlpha: 0, duration: 0.35 }, 6.1)
             .to('.hero-wordmark', { autoAlpha: 0, duration: 0.5 }, 6.4)
             .fromTo('.hero-statement', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 6.8)
+            .fromTo('.hero-pc', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 7.6)
             .to(cam, { z: 1.32, duration: 1.7, onUpdate: applyCam }, 8.3);
 
           return () => {
@@ -186,6 +202,8 @@ const Hero = ({ onOpenContact, ready = true }) => {
             if (running) gsap.ticker.remove(tick);
             introRef.current = null;
             followOn.current = false;
+            followMode.current = null;
+            deskOn.current = false;
             screen.style.cssText = '';
             world.style.cssText = '';
             glareRef.current.style.opacity = '';
@@ -203,8 +221,16 @@ const Hero = ({ onOpenContact, ready = true }) => {
     if (ready) introRef.current?.play();
   }, [ready]);
 
-  // While the wordmark is up, a click anywhere on the screen goes to the work.
+  // Opens the computer, which starts from wherever this screen is now.
+  const openProjects = () => onOpenProjects?.(() => screenRef.current?.getBoundingClientRect());
+
+  // On the desk, a click on the screen opens the projects. While the wordmark
+  // is up, a click anywhere on the screen goes to the work.
   const handleScreenClick = () => {
+    if (deskOn.current) {
+      openProjects();
+      return;
+    }
     if (!followOn.current) return;
     const target = document.querySelector('#work');
     if (!scrollToTarget(target, { offset: HEADER_OFFSET })) target?.scrollIntoView();
@@ -261,7 +287,7 @@ const Hero = ({ onOpenContact, ready = true }) => {
         {/* Wordmark and the shared cursors */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
           <div className="hero-wordmark absolute inset-0 grid place-items-center">
-            <div className="flex items-baseline overflow-hidden pb-[0.22em] font-display text-[clamp(4.5rem,15vw,12rem)] font-extrabold leading-none tracking-[-0.045em] text-ink">
+            <div className="flex items-baseline overflow-hidden pb-[0.22em] font-brand text-[clamp(4.5rem,15vw,12rem)] font-extrabold leading-none tracking-[-0.045em] text-ink">
               {'grovix'.split('').map((letter, i) => (
                 <span key={i} className="hero-letter inline-block">
                   {letter}
@@ -296,6 +322,22 @@ const Hero = ({ onOpenContact, ready = true }) => {
           </p>
         </div>
 
+        {/* The way into the computer on touch screens and from the keyboard.
+            Sized for the screen layer, which is drawn at about 0.4 by then. */}
+        <div className="hero-pc invisible absolute inset-x-0 bottom-[17%] flex justify-center motion-reduce:hidden">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openProjects();
+            }}
+            className="hero-pc-btn inline-flex items-center gap-[0.35em] rounded-full bg-accent px-[0.95em] py-[0.5em] text-[clamp(1.75rem,2.6vw,2.4rem)] font-semibold text-on-accent focus-visible:outline focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-accent-ink"
+          >
+            View projects
+            <ArrowUpRight className="h-[1em] w-[1em]" strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        </div>
+
         {/* Light catching the glass once it reads as a display */}
         <div
           ref={glareRef}
@@ -313,10 +355,12 @@ const Hero = ({ onOpenContact, ready = true }) => {
         style={{ background: 'linear-gradient(180deg, rgba(11,15,40,0.72) 0%, rgba(11,15,40,0) 100%)' }}
       />
 
-      {/* Label that trails the pointer while the wordmark is showing */}
-      <div ref={followRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 z-10">
+      {/* Label that trails the pointer: the work while the wordmark is
+          showing, the projects while it is over the screen on the desk */}
+      <div ref={followRef} aria-hidden="true" data-mode="work" className="group pointer-events-none invisible absolute left-0 top-0 z-10">
         <span className="ml-4 mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-on-accent">
-          See our work
+          <span className="group-data-[mode=pc]:hidden">See our work</span>
+          <span className="hidden group-data-[mode=pc]:inline">View projects</span>
           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
         </span>
       </div>

@@ -6,6 +6,7 @@
 node_modules
 .pnp
 .pnp.js
+package-lock.json.backup
 
 # Production Build Output
 dist
@@ -19,6 +20,19 @@ build
 !.env.example
 *.local
 
+# Licensed fonts
+# The Timeless Free Font License 1.2 does not allow these files in a public
+# repository. Without them the site falls back to the next font in the stack.
+src/assets/fonts/timeless/
+
+# Screen Recordings & Large Video Captures
+*.mp4
+*.mov
+*.avi
+*.wmv
+*.mkv
+*.webm
+
 # Logs
 logs
 *.log
@@ -28,11 +42,28 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# AI Agents & Local Caches
+.agents/
+skills-lock.json
+.claude/settings.local.json
+.cache
+.vercel
+
+# Test Output
+coverage
+test-results
+playwright-report
+
 # Editor & OS Files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 [Dd]esktop.ini
 *.suo

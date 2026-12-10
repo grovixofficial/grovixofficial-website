@@ -25,6 +25,9 @@ import BrandIntro from '../components/intro/BrandIntro';
 // own: in the background once the intro is over, or on the first click.
 const loadContactModal = () => import('../components/sections/ContactModal');
 const ContactModal = lazy(loadContactModal);
+// The computer on the desk in the hero, opened up. Fetched the same way.
+const loadProjectPC = () => import('../components/pc/ProjectPC');
+const ProjectPC = lazy(loadProjectPC);
 
 const LandingPage = () => {
   const mainRef = useRef(null);
@@ -40,6 +43,19 @@ const LandingPage = () => {
     setIsContactOpen(true);
   }, []);
   const closeContact = useCallback(() => setIsContactOpen(false), []);
+
+  // `getOrigin` returns where the hero's screen is, so the computer can grow
+  // out of it and shrink back into it.
+  const [projectsOpen, setProjectsOpen] = useState(false);
+  const [projectsUsed, setProjectsUsed] = useState(false);
+  const projectsOrigin = useRef(null);
+  const openProjects = useCallback((getOrigin) => {
+    projectsOrigin.current = getOrigin;
+    setProjectsUsed(true);
+    setProjectsOpen(true);
+  }, []);
+  const closeProjects = useCallback(() => setProjectsOpen(false), []);
+  const getProjectsOrigin = useCallback(() => projectsOrigin.current?.(), []);
 
   // Smooth scrolling and in-page anchor links.
   useEffect(() => {
@@ -182,6 +198,7 @@ const LandingPage = () => {
     window.__lenis?.start();
     ScrollTrigger.refresh();
     loadContactModal();
+    loadProjectPC();
   }, []);
 
   return (
@@ -202,7 +219,7 @@ const LandingPage = () => {
       <div aria-hidden="true" className="guide-line right-[calc((100vw-1240px)/2)]" />
 
       <main id="main-content" ref={mainRef}>
-        <Hero onOpenContact={openContact} ready={introDone} />
+        <Hero onOpenContact={openContact} onOpenProjects={openProjects} ready={introDone} />
         <ProblemSection />
         <SelectedWork />
         <TestimonialsSection />
@@ -220,6 +237,12 @@ const LandingPage = () => {
       {contactUsed && (
         <Suspense fallback={null}>
           <ContactModal isOpen={isContactOpen} onClose={closeContact} />
+        </Suspense>
+      )}
+
+      {projectsUsed && (
+        <Suspense fallback={null}>
+          <ProjectPC isOpen={projectsOpen} onClose={closeProjects} getOrigin={getProjectsOrigin} />
         </Suspense>
       )}
     </div>

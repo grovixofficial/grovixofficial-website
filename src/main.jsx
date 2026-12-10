@@ -1,9 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-// Self-hosted fonts (no third-party font requests).
+// Self-hosted fonts (no third-party font requests). Timeless Sans, Timeless
+// Grotesk and Caveat are declared in src/styles/fonts.css; Outfit is kept
+// for the grovix wordmark only.
 import '@fontsource-variable/outfit'
-import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/jetbrains-mono'
 
 import './index.css'

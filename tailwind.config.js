@@ -30,6 +30,9 @@ export default {
         display: ['var(--font-display)'],
         heading: ['var(--font-display)'],
         sans: ['var(--font-sans)'],
+        statement: ['var(--font-statement)'],
+        hand: ['var(--font-hand)'],
+        brand: ['var(--font-brand)'],
         mono: ['var(--font-mono)'],
         // Used only by the alternate intro (GrovixIntro.jsx), which the page does
         // not show. To bring it back, also import '@fontsource/bebas-neue' in

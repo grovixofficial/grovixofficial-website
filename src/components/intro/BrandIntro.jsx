@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { gsap, useGSAP } from '../../lib/gsap';
 import { FINE, prefersStill } from '../../lib/media';
+import { SHEET_EDGE, floodScale } from '../../lib/sheet';
 
 /**
  * Opening sequence, played on every load (about three seconds):
@@ -83,11 +84,8 @@ const BrandIntro = ({ onComplete }) => {
           .call(
             () => {
               const box = dot.getBoundingClientRect();
-              const cx = box.left + box.width / 2;
-              const cy = box.top + box.height / 2;
-              const reach = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
               gsap.set(flood, { width: box.width, height: box.height, x: box.left, y: box.top, autoAlpha: 1 });
-              gsap.to(flood, { scale: (reach * 2) / box.width + 0.5, duration: 0.55, ease: 'power3.in' });
+              gsap.to(flood, { scale: floodScale(box), duration: 0.55, ease: 'power3.in' });
             },
             null,
             'flood'
@@ -132,7 +130,7 @@ const BrandIntro = ({ onComplete }) => {
     >
       <div
         aria-hidden="true"
-        className="intro-lockup flex items-baseline font-display text-[clamp(4rem,15vw,11rem)] font-extrabold leading-none tracking-[-0.045em] text-ink"
+        className="intro-lockup flex items-baseline font-brand text-[clamp(4rem,15vw,11rem)] font-extrabold leading-none tracking-[-0.045em] text-ink"
       >
         <span className="flex overflow-hidden pb-[0.24em]">
           {'grovix'.split('').map((letter, i) => (
@@ -154,7 +152,7 @@ const BrandIntro = ({ onComplete }) => {
         preserveAspectRatio="none"
         className="intro-edge pointer-events-none absolute inset-x-0 top-[calc(100%-1px)] hidden h-[25%] w-full"
       >
-        <path d="M0 0 L100 0 L100 22 C 72 100 28 100 0 22 Z" />
+        <path d={SHEET_EDGE} />
       </svg>
 
       <button

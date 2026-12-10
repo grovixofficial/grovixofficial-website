@@ -26,7 +26,7 @@ const AboutSection = () => {
 
         <p
           data-read
-          className="mt-10 max-w-[30ch] font-display text-[1.7rem] font-medium leading-[1.25] tracking-[-0.02em] text-ink sm:text-4xl lg:mt-16 lg:max-w-[32ch] lg:text-5xl lg:leading-[1.18]"
+          className="mt-10 max-w-[30ch] font-statement text-[1.7rem] font-light leading-[1.25] tracking-[-0.015em] text-ink sm:text-4xl lg:mt-16 lg:max-w-[32ch] lg:text-5xl lg:leading-[1.18]"
         >
           Grovix builds practical digital systems for businesses that want less manual work, connected tools and
           smoother operations.

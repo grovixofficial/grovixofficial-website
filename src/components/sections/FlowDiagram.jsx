@@ -32,7 +32,10 @@ const jobs = [
   { from: 'SAP Business One (SAP B1)', agent: 'accounts', doing: 'Pulling sales orders', to: 'Live dashboards', done: 'Dashboard refreshed' },
 ];
 
-const chip = 'flow-chip cursor-default rounded-full border border-line bg-surface px-4 py-2 text-[15px] font-medium text-ink';
+// `relative` keeps each chip above the lines, which pass behind the chips
+// of the row nearer the hub on narrow screens.
+const chip =
+  'flow-chip relative cursor-default rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink lg:px-4 lg:py-2 lg:text-[15px]';
 const DASH = 1.02;
 const PULSE = 0.12;
 // A pulse waits just before the start of its line and ends just past the end,
@@ -45,9 +48,12 @@ const END = -1.04;
  *
  * The diagram runs on its own: an input lights up, a pulse carries it to
  * Grovix, one of the agents shows what it is doing, then a pulse carries the
- * result out. On wide screens the connecting lines are measured from the real
- * chip positions and drawn as you scroll; on narrow screens the same content
- * stacks top to bottom and the agents still work through the jobs.
+ * result out. The connecting lines are measured from the real chip positions
+ * and drawn as you scroll:
+ *   - wide screens: inputs on the left, Grovix in the middle, results on the
+ *     right, lines running sideways;
+ *   - narrow screens: inputs on top, results underneath, and the lines gather
+ *     into one point at the top of Grovix and fan out again from its foot.
  */
 const FlowDiagram = () => {
   const rootRef = useRef(null);
@@ -69,26 +75,36 @@ const FlowDiagram = () => {
       return { x, y, w: el.offsetWidth, h: el.offsetHeight };
     };
 
-    const curve = (x1, y1, x2, y2) => {
+    const r = (n) => Math.round(n * 10) / 10;
+    // Sideways S-curve (wide) and up-and-down S-curve (narrow).
+    const across = (x1, y1, x2, y2) => {
       const bend = (x2 - x1) * 0.5;
-      const r = (n) => Math.round(n * 10) / 10;
       return `M ${r(x1)} ${r(y1)} C ${r(x1 + bend)} ${r(y1)}, ${r(x2 - bend)} ${r(y2)}, ${r(x2)} ${r(y2)}`;
+    };
+    const down = (x1, y1, x2, y2) => {
+      const bend = (y2 - y1) * 0.6;
+      return `M ${r(x1)} ${r(y1)} C ${r(x1)} ${r(y1 + bend)}, ${r(x2)} ${r(y2 - bend)}, ${r(x2)} ${r(y2)}`;
     };
 
     const measure = () => {
       const hubEl = root.querySelector('[data-hub]');
       if (!hubEl) return;
       const hub = boxOf(hubEl);
-      const hubY = hub.y + hub.h / 2;
+      const wide = window.matchMedia(LG_UP).matches;
+      const ins = [...root.querySelectorAll('[data-in]')].map(boxOf);
+      const outs = [...root.querySelectorAll('[data-out]')].map(boxOf);
 
-      const incoming = [...root.querySelectorAll('[data-in]')].map((el) => {
-        const b = boxOf(el);
-        return curve(b.x + b.w, b.y + b.h / 2, hub.x, hubY);
-      });
-      const outgoing = [...root.querySelectorAll('[data-out]')].map((el) => {
-        const b = boxOf(el);
-        return curve(hub.x + hub.w, hubY, b.x, b.y + b.h / 2);
-      });
+      let incoming;
+      let outgoing;
+      if (wide) {
+        const hubY = hub.y + hub.h / 2;
+        incoming = ins.map((b) => across(b.x + b.w, b.y + b.h / 2, hub.x, hubY));
+        outgoing = outs.map((b) => across(hub.x + hub.w, hubY, b.x, b.y + b.h / 2));
+      } else {
+        const hubX = hub.x + hub.w / 2;
+        incoming = ins.map((b) => down(b.x + b.w / 2, b.y + b.h, hubX, hub.y));
+        outgoing = outs.map((b) => down(hubX, hub.y + hub.h, b.x + b.w / 2, b.y));
+      }
 
       const next = { width: root.offsetWidth, height: root.offsetHeight, incoming, outgoing };
       setGeometry((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
@@ -104,12 +120,11 @@ const FlowDiagram = () => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add({ motion: MOTION, wide: LG_UP }, (context) => {
-        const { motion, wide } = context.conditions;
-        if (!motion) return undefined;
-        // On wide screens the lines exist only once the chips are measured;
-        // this runs again as soon as they are.
-        if (wide && !geometry.incoming.length) return undefined;
+      mm.add({ motion: MOTION }, (context) => {
+        if (!context.conditions.motion) return undefined;
+        // The lines exist only once the chips are measured; this runs again
+        // as soon as they are.
+        if (!geometry.incoming.length) return undefined;
 
         const root = rootRef.current;
         const ins = gsap.utils.toArray('[data-in]', root);
@@ -175,38 +190,35 @@ const FlowDiagram = () => {
         ];
         const offHovers = hovers.map(([el, enter, leave]) => on(el, { pointerenter: enter, pointerleave: leave }));
 
-        // Wide: the lines draw on scroll, and the agents start once they are
-        // drawn. Narrow: the agents work whenever the diagram is on screen.
-        let drawn = !wide;
+        // The lines draw on scroll, and the agents start once they are drawn.
+        let drawn = false;
         let onScreen = false;
         const sync = () => (drawn && onScreen ? loop.play() : loop.pause());
 
-        if (wide) {
-          gsap.set('.flow-path', { strokeDasharray: DASH, strokeDashoffset: DASH, autoRound: false });
-          gsap.set('[data-in], [data-out]', { opacity: 0.3 });
-          gsap.set('[data-hub]', { scale: 0.94, opacity: 0.45 });
+        gsap.set('.flow-path', { strokeDasharray: DASH, strokeDashoffset: DASH, autoRound: false });
+        gsap.set('[data-in], [data-out]', { opacity: 0.3 });
+        gsap.set('[data-hub]', { scale: 0.94, opacity: 0.45 });
 
-          const track = (self) => {
-            drawn = self.progress > 0.98;
-            sync();
-          };
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: root,
-                start: 'top 78%',
-                end: 'center 55%',
-                scrub: 0.6,
-                onUpdate: track,
-                onRefresh: track,
-              },
-            })
-            .to('[data-in]', { opacity: 1, duration: 0.2, stagger: 0.04 }, 0)
-            .to('.flow-path-in', { strokeDashoffset: 0, duration: 0.45, ease: 'none', stagger: 0.04, autoRound: false }, 0.05)
-            .to('[data-hub]', { scale: 1, opacity: 1, duration: 0.25, ease: 'power2.out' }, 0.5)
-            .to('.flow-path-out', { strokeDashoffset: 0, duration: 0.45, ease: 'none', stagger: 0.04, autoRound: false }, 0.7)
-            .to('[data-out]', { opacity: 1, duration: 0.2, stagger: 0.04 }, 0.95);
-        }
+        const track = (self) => {
+          drawn = self.progress > 0.98;
+          sync();
+        };
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: root,
+              start: 'top 78%',
+              end: 'center 55%',
+              scrub: 0.6,
+              onUpdate: track,
+              onRefresh: track,
+            },
+          })
+          .to('[data-in]', { opacity: 1, duration: 0.2, stagger: 0.04 }, 0)
+          .to('.flow-path-in', { strokeDashoffset: 0, duration: 0.45, ease: 'none', stagger: 0.04, autoRound: false }, 0.05)
+          .to('[data-hub]', { scale: 1, opacity: 1, duration: 0.25, ease: 'power2.out' }, 0.5)
+          .to('.flow-path-out', { strokeDashoffset: 0, duration: 0.45, ease: 'none', stagger: 0.04, autoRound: false }, 0.7)
+          .to('[data-out]', { opacity: 1, duration: 0.2, stagger: 0.04 }, 0.95);
 
         const watch = new IntersectionObserver(
           ([entry]) => {
@@ -239,11 +251,11 @@ const FlowDiagram = () => {
     <figure
       ref={rootRef}
       aria-label="Spreadsheets, WhatsApp chats, Tally, SAP Business One (SAP B1), email and paper invoices flow into Grovix, where a document agent, an accounts agent and a messaging agent turn them into GST invoices, dispatch alerts, payment reminders, stock ledgers, live dashboards and synced accounts."
-      className="relative grid grid-cols-1 items-center gap-y-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-[clamp(4rem,9vw,9rem)]"
+      className="relative grid grid-cols-1 items-center gap-y-[4.5rem] sm:gap-y-24 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-[clamp(4rem,9vw,9rem)]"
     >
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+        className="pointer-events-none absolute inset-0 h-full w-full"
         viewBox={`0 0 ${geometry.width || 1} ${geometry.height || 1}`}
         fill="none"
       >
@@ -280,8 +292,8 @@ const FlowDiagram = () => {
       </svg>
 
       <div>
-        <p className="mb-4 text-sm font-semibold text-muted lg:text-right">What you work with today</p>
-        <ul className="flex flex-wrap gap-2.5 lg:flex-col lg:items-end lg:gap-3">
+        <p className="mb-4 text-center text-sm font-semibold text-muted lg:text-right">What you work with today</p>
+        <ul className="flex flex-wrap justify-center gap-2 sm:gap-2.5 lg:flex-col lg:items-end lg:gap-3">
           {inputs.map((item) => (
             <li key={item} data-in className={chip}>
               {item}
@@ -290,9 +302,10 @@ const FlowDiagram = () => {
         </ul>
       </div>
 
-      <div aria-hidden="true" className="ml-8 h-8 w-px bg-line lg:hidden" />
-
-      <div data-hub className="surface-accent relative rounded-2xl p-5 sm:p-6 lg:w-[20rem]">
+      <div
+        data-hub
+        className="surface-accent relative mx-auto w-full max-w-[24rem] rounded-2xl p-5 sm:p-6 lg:mx-0 lg:w-[20rem] lg:max-w-none"
+      >
         <div className="flex items-baseline justify-between px-2">
           <Wordmark className="text-3xl" />
           <span className="text-sm font-semibold text-muted">AI agents</span>
@@ -328,11 +341,12 @@ const FlowDiagram = () => {
         </ul>
       </div>
 
-      <div aria-hidden="true" className="ml-8 h-8 w-px bg-accent lg:hidden" />
-
-      <div>
-        <p className="mb-4 text-sm font-semibold text-muted">What runs on its own</p>
-        <ul className="flex flex-wrap gap-2.5 lg:flex-col lg:items-start lg:gap-3">
+      {/* Narrow screens put the label under the results, clear of the lines. */}
+      <div className="flex flex-col">
+        <p className="order-last mt-4 text-center text-sm font-semibold text-muted lg:order-none lg:mb-4 lg:mt-0 lg:text-left">
+          What runs on its own
+        </p>
+        <ul className="flex flex-wrap justify-center gap-2 sm:gap-2.5 lg:flex-col lg:items-start lg:gap-3">
           {outputs.map((item) => (
             <li key={item} data-out className={chip}>
               {item}

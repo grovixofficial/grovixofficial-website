@@ -40,7 +40,8 @@ const books = [
   [65.6, 0.9, 7.0, '#1E2A5E'],
 ];
 
-const metal = 'linear-gradient(90deg, #A6ABB6 0%, #E4E6EA 45%, #C6C9D1 100%)';
+// Brushed aluminium, for the stand here and on the opened-up computer.
+export const METAL = 'linear-gradient(90deg, #A6ABB6 0%, #E4E6EA 45%, #C6C9D1 100%)';
 
 // Keyboard rows by KeyboardEvent.code, so a typed key presses the key in the
 // same place on the desk. Any other key presses one picked from its code.
@@ -193,7 +194,7 @@ const DeskScene = () => {
       {/* Stand (landscape) */}
       <div
         className="absolute portrait:hidden"
-        style={{ left: '48.4%', width: '3.2%', top: `${FOOT}%`, height: `${DESK + 2.2 - FOOT}%`, background: metal }}
+        style={{ left: '48.4%', width: '3.2%', top: `${FOOT}%`, height: `${DESK + 2.2 - FOOT}%`, background: METAL }}
       />
       <div
         className="absolute rounded-[50%] bg-black/25 blur-md portrait:hidden"
@@ -201,7 +202,7 @@ const DeskScene = () => {
       />
       <div
         className="absolute rounded-[40%/100%] portrait:hidden"
-        style={{ left: '45%', width: '10%', top: `${DESK + 1.5}%`, height: '1.2%', background: metal }}
+        style={{ left: '45%', width: '10%', top: `${DESK + 1.5}%`, height: '1.2%', background: METAL }}
       />
 
       {/* Dock (portrait) */}
@@ -212,7 +213,7 @@ const DeskScene = () => {
           width: '20%',
           top: `${FOOT - 1.5}%`,
           height: `${DESK + 3.4 - FOOT}%`,
-          background: metal,
+          background: METAL,
           clipPath: 'polygon(14% 0, 86% 0, 100% 100%, 0 100%)',
         }}
       />

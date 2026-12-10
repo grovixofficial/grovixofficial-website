@@ -4,6 +4,7 @@ import { FINE_MOTION, MOTION } from '../../lib/media';
 import { on } from '../../lib/dom';
 import { CONTACT, NAV_LINKS, TALK_LABEL } from '../../config/site';
 import { drawLandscape, drawPixelWordmark } from '../hero/pixelLandscape';
+import { backToTop } from '../common/backToTop';
 
 const columnTitle = 'text-sm font-semibold text-ink';
 const columnLink = 'link-line text-[15px] text-muted transition-colors duration-200 hover:text-ink';
@@ -13,6 +14,7 @@ const Footer = ({ onOpenContact }) => {
   const skyRef = useRef(null);
   const markRef = useRef(null);
   const hillsRef = useRef(null);
+  const stripRef = useRef(null);
 
   // The page closes on a strip of generated pixel hills at night. The wordmark
   // stands behind them and rises like the moon as the footer arrives; its dot
@@ -44,14 +46,14 @@ const Footer = ({ onOpenContact }) => {
           {
             yPercent: 0,
             ease: 'none',
-            scrollTrigger: { trigger: skyRef.current.parentElement, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
+            scrollTrigger: { trigger: stripRef.current, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
           }
         );
       });
 
       // The scene has depth: sky, wordmark and hills shift by different
       // amounts as the pointer crosses it.
-      const strip = skyRef.current.parentElement;
+      const strip = stripRef.current;
       mm.add(FINE_MOTION, () => {
         const markX = gsap.quickTo(markRef.current, 'x', { duration: 0.9, ease: 'power3' });
         const hillsX = gsap.quickTo(hillsRef.current, 'x', { duration: 0.9, ease: 'power3' });
@@ -117,13 +119,22 @@ const Footer = ({ onOpenContact }) => {
 
       <div className="container-page flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 text-sm text-muted">
         <span>&copy; {new Date().getFullYear()} Grovix. All rights reserved.</span>
-        <a href="#" className="link-line text-ink">
+        <a
+          href="#"
+          onClick={(e) => {
+            // Handled here, not by the page-wide anchor handler.
+            e.preventDefault();
+            e.stopPropagation();
+            backToTop();
+          }}
+          className="link-line text-ink"
+        >
           Back to top
         </a>
       </div>
 
       {/* Sky, wordmark and hills, back to front. The strip is interactive, so it takes pointer events. */}
-      <div aria-hidden="true" className="relative h-[clamp(230px,37vw,540px)] overflow-hidden">
+      <div ref={stripRef} aria-hidden="true" className="relative h-[clamp(230px,37vw,540px)] overflow-hidden">
         {[skyRef, markRef, hillsRef].map((ref, i) => (
           <canvas key={i} ref={ref} className="absolute inset-0 h-full w-full" style={{ imageRendering: 'pixelated' }} />
         ))}

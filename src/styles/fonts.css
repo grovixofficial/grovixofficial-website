@@ -1,0 +1,64 @@
+/*
+  Self-hosted fonts.
+
+  Timeless Sans: the voice of the site, headlines and text alike.
+  Each file covers a band of weights, so every Tailwind weight class lands on
+  a real cut and the browser never fakes a bold:
+    font-light (300)            -> Light
+    font-normal (400)           -> Regular (drawn at 420)
+    font-medium (500)           -> Medium
+    font-semibold and heavier   -> W537
+  Timeless Grotesk Light: large, quiet statements.
+  Caveat: a handwritten note, used sparingly.
+  The grovix wordmark stays in Outfit (loaded in main.jsx).
+
+  Licences: src/assets/fonts/timeless (Timeless Free Font License 1.2) and
+  src/assets/fonts/caveat/OFL.txt (SIL Open Font License 1.1).
+*/
+@font-face {
+  font-family: 'Timeless Sans';
+  src: url('../assets/fonts/timeless/TimelessSans-Light.woff2') format('woff2');
+  font-weight: 100 349;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Timeless Sans';
+  src: url('../assets/fonts/timeless/TimelessSans-Regular.woff2') format('woff2');
+  font-weight: 350 474;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Timeless Sans';
+  src: url('../assets/fonts/timeless/TimelessSans-Medium.woff2') format('woff2');
+  font-weight: 475 524;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Timeless Sans';
+  src: url('../assets/fonts/timeless/TimelessSans-W537.woff2') format('woff2');
+  font-weight: 525 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Timeless Grotesk';
+  src: url('../assets/fonts/timeless/TimelessGrotesk-Light.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Caveat';
+  src: url('../assets/fonts/caveat/Caveat-Medium.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}

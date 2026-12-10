@@ -90,7 +90,7 @@ const FaqSection = ({ onOpenContact }) => {
             <p className="faq-question ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-sunken px-5 py-3 text-[15px] font-medium text-ink">
               {item.q}
             </p>
-            <p key={item.q} className="faq-answer mt-5 max-w-[34ch] font-display text-2xl font-medium leading-[1.25] tracking-[-0.02em] text-ink sm:max-w-[40ch] sm:text-[1.7rem]">
+            <p key={item.q} className="faq-answer mt-5 max-w-[34ch] font-statement text-2xl font-light leading-[1.25] tracking-[-0.015em] text-ink sm:max-w-[40ch] sm:text-[1.7rem]">
               {item.a}
             </p>
           </div>

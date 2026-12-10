@@ -6,7 +6,7 @@ import React from 'react';
  */
 const Wordmark = ({ className = '' }) => (
   <span
-    className={`wordmark inline-flex items-baseline font-display font-extrabold leading-none tracking-[-0.04em] text-ink ${className}`}
+    className={`wordmark inline-flex items-baseline font-brand font-extrabold leading-none tracking-[-0.04em] text-ink ${className}`}
   >
     grovix
     <span aria-hidden="true" className="wordmark-dot ml-[0.08em] inline-block h-[0.2em] w-[0.2em] rounded-full bg-accent" />

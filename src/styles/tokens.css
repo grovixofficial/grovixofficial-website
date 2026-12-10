@@ -8,7 +8,8 @@
 
   Shape rule:  buttons and chips are pills, panels are 16px (rounded-2xl),
                form fields are 8px (rounded-lg).
-  Layer rule:  page guide lines 30, header 40, phone menu 44 to 46 (scrim, sheet, bar), contact dialog 60, intro 100.
+  Layer rule:  page guide lines 30, header 40, phone menu 44 to 46 (scrim, sheet, bar), contact dialog and
+               the opened-up desk computer 60, intro 100.
 */
 :root,
 .surface-light {
@@ -60,7 +61,12 @@
 :root {
   color-scheme: light;
 
-  --font-display: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
-  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Faces are declared in styles/fonts.css. */
+  --font-display: 'Timeless Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Timeless Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-statement: 'Timeless Grotesk', 'Timeless Sans', system-ui, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+  /* The grovix wordmark only. */
+  --font-brand: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 }

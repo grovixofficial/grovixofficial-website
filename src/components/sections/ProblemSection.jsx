@@ -9,8 +9,11 @@ const problems = [
   'Growth should not mean more admin staff.',
 ];
 
-const statement =
+const heading =
   'font-display text-[1.75rem] font-medium leading-[1.16] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[2.9rem]';
+// The statements themselves: same size, set light so they read as a voice.
+const statement =
+  'font-statement text-[1.75rem] font-light leading-[1.16] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.9rem]';
 
 // The statements light up word by word as they pass (data-read), then the
 // diagram shows what Grovix does about them.
@@ -35,7 +38,7 @@ const ProblemSection = () => {
         </div>
 
         <div className="mt-24 lg:mt-36">
-          <h3 data-split className={`${statement} mx-auto max-w-[820px]`}>
+          <h3 data-split className={`${heading} mx-auto max-w-[820px]`}>
             We connect the tools you already use.
           </h3>
           <div className="mt-12 lg:mt-20">

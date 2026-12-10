@@ -8,6 +8,8 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
+/* The self-hosted typefaces. */
+@import './styles/fonts.css';
 /* Colours, fonts and the three surfaces (light, dark, cobalt). */
 @import './styles/tokens.css';
 /* Element defaults: scrollbars, focus rings, anchor offsets. */
@@ -22,6 +24,7 @@
 @import './styles/contact.css';
 @import './styles/quotes.css';
 @import './styles/controls.css';
+@import './styles/pc.css';
 
 /* Keyframes, the intro, the skip link and the reduced-motion switch. */
 @import './styles/global.css';
