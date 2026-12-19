@@ -3,13 +3,14 @@ import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { FINE_MOTION, MOTION } from '../../lib/media';
 import { on } from '../../lib/dom';
 import { CONTACT, NAV_LINKS, TALK_LABEL } from '../../config/site';
+import { SERVICES, servicePath } from '../../config/services';
 import { drawLandscape, drawPixelWordmark, runNightSky } from '../hero/pixelLandscape';
 import { backToTop } from '../common/backToTop';
 
 const columnTitle = 'text-sm font-semibold text-ink';
 const columnLink = 'link-line text-[15px] text-muted transition-colors duration-200 hover:text-ink';
 
-const Footer = ({ onOpenContact }) => {
+const Footer = ({ onOpenContact, home = '' }) => {
   const footerRef = useRef(null);
   const skyRef = useRef(null);
   const duskRef = useRef(null);
@@ -111,16 +112,29 @@ const Footer = ({ onOpenContact }) => {
   return (
     <footer ref={footerRef} data-surface="dark" className="surface-dark relative z-10 overflow-hidden">
       <div className="container-page grid grid-cols-1 gap-12 border-t border-line py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-20">
-        <p className="max-w-[24ch] font-display text-2xl font-medium leading-snug tracking-[-0.015em] text-ink sm:col-span-2 lg:col-span-6">
+        <p className="max-w-[24ch] font-display text-2xl font-medium leading-snug tracking-[-0.015em] text-ink sm:col-span-2 lg:col-span-4">
           AI systems, automation and custom software for growing businesses.
         </p>
 
         <div className="lg:col-span-3">
+          <p className={columnTitle}>Services</p>
+          <ul className="mt-4 space-y-2.5">
+            {SERVICES.map((service) => (
+              <li key={service.slug}>
+                <a href={servicePath(service.slug)} className={columnLink}>
+                  {service.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-2">
           <p className={columnTitle}>Company</p>
           <ul className="mt-4 space-y-2.5">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className={columnLink}>
+                <a href={`${home}${link.href}`} className={columnLink}>
                   {link.label}
                 </a>
               </li>

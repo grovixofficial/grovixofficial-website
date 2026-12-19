@@ -11,7 +11,8 @@ const PROBE_Y = 32;
 
 // On phones the header is the wordmark alone: the menu and the contact
 // button live in the bar at the bottom of the screen (MobileMenu.jsx).
-const Header = ({ onOpenContact }) => {
+// `home` is the address of the home page, for pages other than it.
+const Header = ({ onOpenContact, home = '' }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [surface, setSurface] = useState('dark');
   const [clear, setClear] = useState(true);
@@ -57,7 +58,7 @@ const Header = ({ onOpenContact }) => {
       }`}
     >
       <div className="container-page flex h-full items-center justify-between gap-6">
-        <a href="#" aria-label="Grovix home" className="shrink-0">
+        <a href={home || '#'} aria-label="Grovix home" className="shrink-0">
           <Wordmark className="text-[26px] transition-colors duration-300" />
         </a>
 
@@ -65,7 +66,7 @@ const Header = ({ onOpenContact }) => {
           {NAV_LINKS.map((link) => (
             <a
               key={link.id}
-              href={link.href}
+              href={`${home}${link.href}`}
               aria-current={activeSection === link.id ? 'true' : undefined}
               className={`link-line text-[15px] font-medium ${
                 activeSection === link.id ? 'text-ink' : 'text-muted hover:text-ink'

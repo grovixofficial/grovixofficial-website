@@ -1,32 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { TESTIMONIALS } from '../../config/testimonials';
 import { prefersStill } from '../../lib/media';
 import Section from '../common/Section';
 
 // Add a `name` to each entry once the client has agreed to be named; it
 // renders above the role.
-const testimonials = [
-  {
-    quote:
-      'Grovix mapped our job work and machine workflow, building tailored production tracking with automated WhatsApp dispatch alerts.',
-    name: '',
-    role: 'Head of Operations',
-    industry: 'Manufacturing and job works',
-  },
-  {
-    quote: 'Grovix connected our inventory ledgers and automated payment reminder sequences via WhatsApp.',
-    name: '',
-    role: 'Managing Director',
-    industry: 'Wholesale and logistics',
-  },
-  {
-    quote:
-      'Grovix built lightweight mobile apps and two-way connectors that gave our teams live stock visibility on day one.',
-    name: '',
-    role: 'Supply Chain Director',
-    industry: 'Multi-store retail',
-  },
-];
-
 // Registration mark where the grid lines meet.
 const Cross = ({ className }) => (
   <span
@@ -89,7 +67,7 @@ const TestimonialsSection = () => {
           {/* On phones this is the swipe row; from 768px it dissolves and the
               quotes sit straight in the grid. */}
           <div ref={trackRef} className="quotes-track md:contents">
-            {testimonials.map((item, i) => (
+            {TESTIMONIALS.map((item, i) => (
               <figure
                 key={item.role}
                 data-reveal
@@ -114,11 +92,11 @@ const TestimonialsSection = () => {
 
           {/* Phones only: where you are in the row. */}
           <div className="mt-3 flex gap-1.5 md:hidden">
-            {testimonials.map((item, i) => (
+            {TESTIMONIALS.map((item, i) => (
               <button
                 key={item.role}
                 type="button"
-                aria-label={`Show quote ${i + 1} of ${testimonials.length}`}
+                aria-label={`Show quote ${i + 1} of ${TESTIMONIALS.length}`}
                 aria-current={i === current ? 'true' : undefined}
                 onClick={() => goTo(i)}
                 className="quotes-bar"

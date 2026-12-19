@@ -3,7 +3,9 @@ import Lenis from 'lenis';
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '../lib/gsap';
 import { FINE_MOTION, MOTION, prefersStill } from '../lib/media';
 import { on } from '../lib/dom';
+import { scrollToTarget } from '../lib/scroll';
 import { pageTransition } from '../components/common/pageTransition';
+import useContactDialog, { loadContactModal } from '../hooks/useContactDialog';
 
 import Header from '../components/sections/Header';
 import MobileMenu from '../components/sections/MobileMenu';
@@ -21,28 +23,22 @@ import CTASection from '../components/sections/CTASection';
 import Footer from '../components/sections/Footer';
 import BrandIntro from '../components/intro/BrandIntro';
 
-// The contact form is not needed to show the page, so it is fetched on its
-// own: in the background once the intro is over, or on the first click.
-const loadContactModal = () => import('../components/sections/ContactModal');
-const ContactModal = lazy(loadContactModal);
-// The computer on the desk in the hero, opened up. Fetched the same way.
+// The computer on the desk in the hero, opened up. Not needed to show the
+// page, so it is fetched once the intro is over, or on the first click.
 const loadProjectPC = () => import('../components/pc/ProjectPC');
 const ProjectPC = lazy(loadProjectPC);
 
 const LandingPage = () => {
   const mainRef = useRef(null);
-  const [isContactOpen, setIsContactOpen] = useState(false);
-  // Once opened the form stays mounted, so a half-written message survives
-  // closing and reopening it.
-  const [contactUsed, setContactUsed] = useState(false);
+  const { openContact, contactDialog } = useContactDialog();
   const [introDone, setIntroDone] = useState(false);
   const introDoneRef = useRef(false);
 
-  const openContact = useCallback(() => {
-    setContactUsed(true);
-    setIsContactOpen(true);
-  }, []);
-  const closeContact = useCallback(() => setIsContactOpen(false), []);
+  // A link from a service page to one section ("/#work") goes straight there,
+  // without the opening sequence. Read once; null in the prerendered copy.
+  const [deepLink] = useState(() =>
+    typeof window === 'undefined' || window.location.hash.length < 2 ? null : window.location.hash.slice(1)
+  );
 
   // `getOrigin` returns where the hero's screen is, so the computer can grow
   // out of it and shrink back into it.
@@ -207,11 +203,28 @@ const LandingPage = () => {
     loadProjectPC();
   }, []);
 
+  useEffect(() => {
+    if (!deepLink) return undefined;
+    handleIntroComplete();
+    const go = () => {
+      const target = document.getElementById(deepLink);
+      if (target && !scrollToTarget(target, { immediate: true, force: true })) target.scrollIntoView();
+    };
+    // Again once the fonts are in, since they change the height of the page.
+    let stale = false;
+    const frame = requestAnimationFrame(go);
+    document.fonts?.ready.then(() => !stale && requestAnimationFrame(go));
+    return () => {
+      stale = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [deepLink, handleIntroComplete]);
+
   return (
     <div className="surface-light relative min-h-[100dvh] overflow-x-clip">
       {/* Opening brand sequence, on every load. Left out of the static copy
           the build prerenders, where it would only cover the content. */}
-      {typeof window !== 'undefined' && <BrandIntro onComplete={handleIntroComplete} />}
+      {typeof window !== 'undefined' && !deepLink && <BrandIntro onComplete={handleIntroComplete} />}
 
       <a href="#main-content" className="skip-link">
         Skip to main content
@@ -240,11 +253,7 @@ const LandingPage = () => {
 
       <Footer onOpenContact={openContact} />
 
-      {contactUsed && (
-        <Suspense fallback={null}>
-          <ContactModal isOpen={isContactOpen} onClose={closeContact} />
-        </Suspense>
-      )}
+      {contactDialog}
 
       {projectsUsed && (
         <Suspense fallback={null}>

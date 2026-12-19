@@ -1,0 +1,33 @@
+/* Service pages (ServicePage.jsx): the steps beside the headline, joined by
+   a line from dot to dot. */
+@layer components {
+  .service-flow > li {
+    position: relative;
+    padding: 0 0 1.75rem 1.9rem;
+  }
+
+  .service-flow > li:last-child {
+    padding-bottom: 0;
+  }
+
+  .service-flow > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    height: 0.7rem;
+    width: 0.7rem;
+    border-radius: 9999px;
+    background-color: rgb(var(--accent-ink));
+  }
+
+  .service-flow > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: -0.45rem;
+    left: calc(0.35rem - 0.5px);
+    top: 1.15rem;
+    width: 1px;
+    background-color: rgb(var(--accent-ink) / 0.4);
+  }
+}

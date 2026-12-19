@@ -61,7 +61,7 @@
 :root {
   color-scheme: light;
 
-  /* Faces load in main.jsx (and styles/fonts.css for Caveat). Statements are
+  /* Faces load in src/fonts.js (and styles/fonts.css for Caveat). Statements are
      the display face set light. */
   --font-display: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

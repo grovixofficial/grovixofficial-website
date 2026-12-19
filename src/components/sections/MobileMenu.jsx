@@ -15,7 +15,7 @@ import TalkButton from '../common/TalkButton';
  * most of the screen with the section links in large type; the bar stays
  * where it is and its button turns into Close.
  */
-const MobileMenu = ({ onOpenContact }) => {
+const MobileMenu = ({ onOpenContact, home = '' }) => {
   const [open, setOpen] = useState(false);
   // The link for the section crossing the middle of the screen is marked.
   const active = useActiveSection(NAV_IDS);
@@ -49,7 +49,7 @@ const MobileMenu = ({ onOpenContact }) => {
             {NAV_LINKS.map((link, i) => (
               <li key={link.id}>
                 <a
-                  href={link.href}
+                  href={`${home}${link.href}`}
                   aria-current={active === link.id ? 'true' : undefined}
                   onClick={close}
                   style={{ '--i': i }}

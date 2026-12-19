@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- A PNG at a multiple of 48px, the size Google wants for the icon it
+         shows beside the site in search results. -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -83,13 +86,13 @@
             "@type": "OfferCatalog",
             "name": "Grovix services",
             "itemListElement": [
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "AI Automation", "description": "Document OCR, invoice extraction and email parsing." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "AI Automation", "url": "%SITE_URL%/invoice-ocr-automation", "description": "Document OCR, invoice extraction and email parsing." } },
               { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Business Automation", "description": "Trigger-based workflows across spreadsheets, databases and accounts." } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "WhatsApp Automation", "description": "Order confirmations, dispatch tracking and payment reminders." } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SAP Business One (SAP B1) Add-ons", "description": "Add-on modules, custom reports and integrations for SAP B1." } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "API and System Integration", "description": "Tally, payment gateways and SAP B1 kept in sync." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "WhatsApp Automation", "url": "%SITE_URL%/whatsapp-automation", "description": "Order confirmations, dispatch tracking and payment reminders." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SAP Business One (SAP B1) Add-ons", "url": "%SITE_URL%/sap-business-one-add-ons", "description": "Add-on modules, custom reports and integrations for SAP B1." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "API and System Integration", "url": "%SITE_URL%/tally-integration", "description": "Tally, payment gateways and SAP B1 kept in sync." } },
               { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Business Dashboards", "description": "Sales, dispatches and stock in one live view." } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "ERP and CRM Software", "description": "Built around your pipeline, stock rules and ledgers." } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "ERP and CRM Software", "url": "%SITE_URL%/custom-erp-software", "description": "Built around your pipeline, stock rules and ledgers." } },
               { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom Software", "description": "For the problems off-the-shelf software does not cover." } },
               { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Web Applications", "description": "Secure portals for office staff and management." } },
               { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mobile Applications", "description": "Apps for field sales, drivers and warehouse scanning." } }
@@ -101,6 +104,7 @@
           "@id": "%SITE_URL%/#website",
           "url": "%SITE_URL%/",
           "name": "Grovix",
+          "alternateName": "%SITE_HOST%",
           "inLanguage": "en",
           "publisher": { "@id": "%SITE_URL%/#organization" }
         },

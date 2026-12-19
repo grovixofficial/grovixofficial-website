@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { CONTACT, SITE_URL } from './site.config.js'
+import { SERVICES, findService, servicePath } from './src/config/services.js'
+import { fillServiceHead } from './scripts/serviceHead.mjs'
 
 const today = new Date().toISOString().slice(0, 10)
 
@@ -12,10 +14,14 @@ Sitemap: ${SITE_URL}/sitemap.xml
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${SITE_URL}/</loc>
+${['/', ...SERVICES.map((service) => servicePath(service.slug))]
+  .map(
+    (page) => `  <url>
+    <loc>${SITE_URL}${page}</loc>
     <lastmod>${today}</lastmod>
-  </url>
+  </url>`
+  )
+  .join('\n')}
 </urlset>
 `
 
@@ -40,6 +46,10 @@ Phone: ${CONTACT.phone}
 - ERP and CRM Software: built around the client's pipeline, stock rules and ledgers.
 - Custom Software, Web Applications and Mobile Applications.
 
+## Service pages
+
+${SERVICES.map((service) => `- [${service.name}](${SITE_URL}${servicePath(service.slug)}): ${service.answer}`).join('\n')}
+
 ## Selected work
 
 - Neeta Engineering: manufacturing ERP with live inventory, delivery challans and GST invoicing. Built with React, Node.js, MongoDB and Gemini AI.
@@ -63,13 +73,14 @@ Phone: ${CONTACT.phone}
 - What happens after launch? Grovix trains the staff, monitors the system and keeps adding features.
 `
 
-// Fills in %SITE_URL%, %EMAIL% and %PHONE% in index.html and writes the
+// Fills in %SITE_URL%, %SITE_HOST%, %EMAIL% and %PHONE% in index.html and writes the
 // crawler files next to it.
 const seoFiles = () => ({
   name: 'grovix-seo-files',
   transformIndexHtml: (html) =>
     html
       .replaceAll('%SITE_URL%', SITE_URL)
+      .replaceAll('%SITE_HOST%', new URL(SITE_URL).host)
       .replaceAll('%EMAIL%', CONTACT.email)
       .replaceAll('%PHONE%', CONTACT.phoneDial),
   generateBundle(options) {
@@ -77,6 +88,29 @@ const seoFiles = () => ({
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots })
     this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap })
     this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llms })
+  },
+})
+
+// In development each service address shows service.html with that service's
+// head, as the build does when it writes dist/<slug>.html.
+const servicePages = () => ({
+  name: 'grovix-service-pages',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const service = findService(req.url.split('?')[0].replace(/^\/|\/$/g, ''))
+      if (service) {
+        req.url = '/service.html'
+      }
+      next()
+    })
+  },
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html, ctx) {
+      const service = findService((ctx.originalUrl || '').split('?')[0].replace(/^\/|\/$/g, ''))
+      return service ? fillServiceHead(html, service) : html
+    },
   },
 })
 
@@ -100,9 +134,11 @@ const preloadFonts = () => ({
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), seoFiles(), preloadFonts()],
+  plugins: [react(), seoFiles(), servicePages(), preloadFonts()],
   build: {
     rolldownOptions: {
+      // The home page, and the template the service pages are made from.
+      input: { main: 'index.html', service: 'service.html' },
       output: {
         // The libraries go in a file of their own. They change far less often
         // than the site's code, so after an update returning visitors download

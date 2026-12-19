@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
-import { Check } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { gsap, useGSAP } from '../../lib/gsap';
 import { MOTION } from '../../lib/media';
 import Section from '../common/Section';
+import { servicePath } from '../../config/services';
 
+// `page` is the slug of the service page the title links to (config/services.js).
 const groups = [
   {
     id: 'ai',
@@ -12,6 +14,7 @@ const groups = [
       {
         title: 'AI Automation',
         desc: 'Document OCR, invoice extraction and email parsing.',
+        page: 'invoice-ocr-automation',
       },
       {
         title: 'Business Automation',
@@ -20,6 +23,7 @@ const groups = [
       {
         title: 'WhatsApp Automation',
         desc: 'Order confirmations, dispatch tracking and payment reminders.',
+        page: 'whatsapp-automation',
       },
     ],
   },
@@ -30,10 +34,12 @@ const groups = [
       {
         title: 'SAP Business One (SAP B1) Add-ons',
         desc: 'Add-on modules, custom reports and integrations for SAP B1.',
+        page: 'sap-business-one-add-ons',
       },
       {
         title: 'API & System Integration',
         desc: 'Tally, payment gateways and SAP B1 kept in sync.',
+        page: 'tally-integration',
       },
       {
         title: 'Business Dashboards',
@@ -48,6 +54,7 @@ const groups = [
       {
         title: 'ERP & CRM Software',
         desc: 'Built around your pipeline, stock rules and ledgers.',
+        page: 'custom-erp-software',
       },
       {
         title: 'Custom Software',
@@ -67,19 +74,21 @@ const groups = [
 
 /**
  * Three groups of services. The group names are large tabs on the left; the
- * list on the right ticks itself off each time you switch.
+ * list on the right ticks itself off each time you switch. Every group's list
+ * is in the page (the closed ones hidden), so search engines read all ten
+ * services, not only the open group.
  */
 const ServicesSection = () => {
   const [active, setActive] = useState(0);
   const listRef = useRef(null);
-  const group = groups[active];
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        gsap.from('.service-row', { autoAlpha: 0, y: 18, duration: 0.5, ease: 'power3.out', stagger: 0.08 });
-        gsap.from('.service-check', { scale: 0, duration: 0.45, ease: 'back.out(2.2)', stagger: 0.08, delay: 0.15 });
+        const open = `#services-panel-${groups[active].id}`;
+        gsap.from(`${open} .service-row`, { autoAlpha: 0, y: 18, duration: 0.5, ease: 'power3.out', stagger: 0.08 });
+        gsap.from(`${open} .service-check`, { scale: 0, duration: 0.45, ease: 'back.out(2.2)', stagger: 0.08, delay: 0.15 });
       });
     },
     { scope: listRef, dependencies: [active], revertOnUpdate: true }
@@ -115,7 +124,7 @@ const ServicesSection = () => {
                 role="tab"
                 id={`services-tab-${item.id}`}
                 aria-selected={i === active}
-                aria-controls="services-panel"
+                aria-controls={`services-panel-${item.id}`}
                 tabIndex={i === active ? 0 : -1}
                 onClick={() => setActive(i)}
                 className={`group/tab flex items-center gap-4 py-1.5 text-left font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.03em] transition-[color,transform] duration-300 sm:text-4xl lg:text-5xl ${
@@ -131,26 +140,43 @@ const ServicesSection = () => {
             ))}
           </div>
 
-          <div
-            ref={listRef}
-            role="tabpanel"
-            id="services-panel"
-            aria-labelledby={`services-tab-${group.id}`}
-            className="min-h-[20rem] lg:col-span-6 lg:col-start-7 lg:min-h-[21rem]"
-          >
-            <ul>
-              {group.services.map((service) => (
-                <li key={service.title} className="service-row group/row flex gap-4 border-t border-line py-5 first:border-t-0 first:pt-0">
-                  <span className="service-check mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-[rotate,scale] duration-300 ease-out group-hover/row:[rotate:-12deg] group-hover/row:[scale:1.12]">
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
-                  </span>
-                  <div className="transition-transform duration-300 ease-out group-hover/row:translate-x-1.5">
-                    <h3 className="font-display text-xl font-semibold tracking-[-0.015em] text-ink">{service.title}</h3>
-                    <p className="mt-1.5 max-w-[52ch] text-[15px] leading-relaxed text-muted">{service.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <div ref={listRef} className="min-h-[20rem] lg:col-span-6 lg:col-start-7 lg:min-h-[21rem]">
+            {groups.map((item, i) => (
+              <div
+                key={item.id}
+                role="tabpanel"
+                id={`services-panel-${item.id}`}
+                aria-labelledby={`services-tab-${item.id}`}
+                hidden={i !== active}
+              >
+                <ul>
+                  {item.services.map((service) => (
+                    <li key={service.title} className="service-row group/row flex gap-4 border-t border-line py-5 first:border-t-0 first:pt-0">
+                      <span className="service-check mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-[rotate,scale] duration-300 ease-out group-hover/row:[rotate:-12deg] group-hover/row:[scale:1.12]">
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+                      </span>
+                      <div className="transition-transform duration-300 ease-out group-hover/row:translate-x-1.5">
+                        <h3 className="font-display text-xl font-semibold tracking-[-0.015em] text-ink">
+                          {service.page ? (
+                            <a href={servicePath(service.page)} className="group/link inline-flex items-center gap-1.5">
+                              <span className="link-line">{service.title}</span>
+                              <ArrowUpRight
+                                className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+                                strokeWidth={2}
+                                aria-hidden="true"
+                              />
+                            </a>
+                          ) : (
+                            service.title
+                          )}
+                        </h3>
+                        <p className="mt-1.5 max-w-[52ch] text-[15px] leading-relaxed text-muted">{service.desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </div>
