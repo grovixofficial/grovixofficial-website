@@ -5,10 +5,9 @@
 // crawlers and link previewers cannot, and would see no content at all.
 //
 // This script renders every page once in Node and writes the result to dist:
-//   index.html     The home page. In the browser the app mounts from scratch
-//                  and replaces this markup (see src/main.jsx), so nothing
-//                  about the live page changes; the static copy is there for
-//                  readers that never run the script.
+//   index.html     The home page. React takes over this markup in the
+//                  browser (see src/main.jsx). Its styles are written into
+//                  the page, which saves a round trip before the first paint.
 //   <slug>.html    One per service in src/config/services.js, made from
 //                  service.html. Here React takes over the same markup, so
 //                  the page is readable before any script has loaded.
@@ -33,7 +32,18 @@ const writePage = async (file, html, markup, open) => {
   console.log(`prerender: ${file}, ${Math.round(markup.length / 1024)} kB, ${words} words`);
 };
 
-await writePage('index.html', await readFile(dist('index.html'), 'utf8'), renderHome(), '<div id="root" data-prerendered>');
+const inlineStyles = async (html) => {
+  const links = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>/g)];
+  if (!links.length) throw new Error('prerender: no stylesheet found in index.html');
+  let out = html;
+  for (const [tag, file] of links) {
+    const css = await readFile(dist(file), 'utf8');
+    out = out.replace(tag, () => `<style>${css}</style>`);
+  }
+  return out;
+};
+
+await writePage('index.html', await inlineStyles(await readFile(dist('index.html'), 'utf8')), renderHome(), '<div id="root" data-prerendered>');
 
 const template = await readFile(dist('service.html'), 'utf8');
 for (const service of SERVICES) {

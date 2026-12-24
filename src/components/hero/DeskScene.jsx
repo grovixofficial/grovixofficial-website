@@ -69,11 +69,17 @@ const DeskScene = () => {
       const width = box.width < box.height ? 200 : 420;
       drawLandscape(canvas, { width, height: Math.round((width * box.height) / box.width), horizon: 0.72, theme: 'day' });
     };
-    draw();
+    // Out of sight until the camera pulls back, so draw it in a spare moment.
+    const later = window.requestIdleCallback ?? setTimeout;
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    const pending = later(draw);
     // Only the orientation changes the picture's proportions.
     const media = window.matchMedia('(orientation: portrait)');
     media.addEventListener('change', draw);
-    return () => media.removeEventListener('change', draw);
+    return () => {
+      cancel(pending);
+      media.removeEventListener('change', draw);
+    };
   }, []);
 
   // Keyboard and mouse on the desk.

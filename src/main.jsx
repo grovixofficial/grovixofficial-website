@@ -1,19 +1,19 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 
 import './fonts.js'
 import './index.css'
 import App from './App.jsx'
 
-// The build writes a static copy of the page into #root for crawlers that do
-// not run JavaScript (scripts/prerender.mjs). createRoot replaces it with the
-// live app; dropping the attribute lifts the dark cover that hides the static
-// copy until then (see the inline style in index.html).
+// The build writes the page's HTML into #root (scripts/prerender.mjs) and React
+// takes over that markup. In development #root is empty and the page renders
+// from scratch. The dark cover over the static copy (see the inline style in
+// index.html) is lifted by LandingPage once the opening sequence is in place.
 const container = document.getElementById('root')
-container.removeAttribute('data-prerendered')
-
-createRoot(container).render(
+const page = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 )
+if (container.hasChildNodes()) hydrateRoot(container, page)
+else createRoot(container).render(page)

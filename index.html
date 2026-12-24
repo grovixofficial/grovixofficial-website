@@ -17,10 +17,13 @@
     <style>
       #root:empty,
       #root[data-prerendered]::before { content: ''; position: fixed; inset: 0; z-index: 9999; background: #0D0F13; }
+      /* Peeks over the foot of the hero until the hero is pinned, which moves it
+         off screen: a layout shift, though it happens behind the cover. */
+      #root[data-prerendered] #problem > svg { visibility: hidden; }
     </style>
     <!-- Without JavaScript: show the static copy, minus the large wordmark the
          hero animation would normally bring in later. -->
-    <noscript><style>#root[data-prerendered]::before, .hero-wordmark { display: none; }</style></noscript>
+    <noscript><style>#root[data-prerendered]::before, .hero-wordmark { display: none; } #root[data-prerendered] #problem > svg { visibility: visible; }</style></noscript>
 
     <!-- %SITE_URL% is filled in from site.config.js at build time. -->
     <title>Grovix | AI Workflows, WhatsApp Automation &amp; Custom ERP</title>

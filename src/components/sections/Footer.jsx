@@ -31,6 +31,8 @@ const Footer = ({ onOpenContact, home = '' }) => {
       let size = null;
       let stars = null;
       let starsOn = false;
+      let motion = false;
+      let near = false;
 
       const startStars = () => {
         stars?.stop();
@@ -39,6 +41,7 @@ const Footer = ({ onOpenContact, home = '' }) => {
       };
 
       const draw = () => {
+        if (!near) return;
         const box = skyRef.current.getBoundingClientRect();
         if (!box.width || !box.height) return;
         const width = box.width < 700 ? 360 : 720;
@@ -49,9 +52,20 @@ const Footer = ({ onOpenContact, home = '' }) => {
         drawLandscape(duskRef.current, { ...shared, theme: 'dusk' });
         drawLandscape(hillsRef.current, { ...shared, theme: 'night', layer: 'hills' });
         drawPixelWordmark(markRef.current, { width, height, baseline: horizon - 0.15 });
-        if (stars) startStars();
+        if (motion) startStars();
       };
-      draw();
+      // The canvases take a while to draw, so wait until the strip is about a
+      // screen away.
+      const approach = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          approach.disconnect();
+          near = true;
+          draw();
+        },
+        { rootMargin: '120% 0px' }
+      );
+      approach.observe(stripRef.current);
       // The letters need the display font; redraw once it is in.
       document.fonts?.load("800 64px 'Outfit Variable'").then(draw);
       const media = window.matchMedia('(min-width: 700px)');
@@ -66,6 +80,7 @@ const Footer = ({ onOpenContact, home = '' }) => {
         gsap.fromTo(duskRef.current, { opacity: 1 }, { opacity: 0, ease: 'none', scrollTrigger: { ...scrub } });
         gsap.fromTo(starsRef.current, { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { ...scrub } });
 
+        motion = true;
         if (size) startStars();
         // Only animate while the strip is on screen.
         ScrollTrigger.create({
@@ -81,6 +96,7 @@ const Footer = ({ onOpenContact, home = '' }) => {
         return () => {
           stars?.stop();
           stars = null;
+          motion = false;
           starsOn = false;
         };
       });
@@ -104,7 +120,10 @@ const Footer = ({ onOpenContact, home = '' }) => {
         return on(strip, { pointermove: onMove, pointerleave: onLeave });
       });
 
-      return () => media.removeEventListener('change', draw);
+      return () => {
+        approach.disconnect();
+        media.removeEventListener('change', draw);
+      };
     },
     { scope: footerRef }
   );

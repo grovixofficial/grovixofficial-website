@@ -116,18 +116,22 @@ const servicePages = () => ({
   },
 })
 
-// The Latin files of the two faces the first screen is set in (Bricolage
-// Grotesque for the headline, Geist for the text) start downloading with the
-// page, so the headline does not swap fonts after it appears.
-const PRELOAD_FONTS = /(bricolage-grotesque-latin-opsz-normal|geist-latin-wght-normal)-[\w-]+\.woff2$/
+// The Latin font files each page needs first start downloading with the page.
+// Home opens on the grovix wordmark (Outfit), and its other faces arrive while
+// that plays; preloading them too delays the first paint on phones. Service
+// pages show their text at once, so there it is the headline (Bricolage
+// Grotesque) and the body text (Geist).
+const PRELOAD_HOME = /outfit-latin-wght-normal-[\w-]+\.woff2$/
+const PRELOAD_SERVICE = /(bricolage-grotesque-latin-opsz-normal|geist-latin-wght-normal)-[\w-]+\.woff2$/
 const preloadFonts = () => ({
   name: 'grovix-preload-fonts',
   transformIndexHtml: {
     order: 'post',
     handler(html, ctx) {
       if (!ctx.bundle) return html
+      const wanted = ctx.path.endsWith('service.html') ? PRELOAD_SERVICE : PRELOAD_HOME
       const tags = Object.keys(ctx.bundle)
-        .filter((file) => PRELOAD_FONTS.test(file))
+        .filter((file) => wanted.test(file))
         .map((file) => `    <link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`)
       return tags.length ? html.replace('</head>', `${tags.join('\n')}\n  </head>`) : html
     },
