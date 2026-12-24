@@ -268,7 +268,7 @@ export const GUIDE_BODIES = {
   'tally-vs-custom-erp': {
     sections: [
       {
-        h: 'The difference in one example',
+        h: 'Tally vs ERP: the difference in one example',
         body: [
           'A customer asks for 200 brackets. Someone quotes a price, gets it approved, checks the steel in stock, plans the work, sends part of it to a contractor, inspects the lot and dispatches it. Then a bill is made.',
           'Tally begins at the bill. A custom ERP covers the steps before it.',

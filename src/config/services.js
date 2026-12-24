@@ -13,14 +13,14 @@
 export const SERVICES = [
   {
     slug: 'whatsapp-automation',
-    updated: '2026-12-19',
+    updated: '2026-12-24',
     name: 'WhatsApp automation',
-    title: 'WhatsApp Automation for Tally, SAP B1 and ERP | Grovix',
+    title: 'WhatsApp Automation for Business: Tally, SAP, ERP | Grovix',
     description:
       'Send order confirmations, dispatch updates and payment reminders on WhatsApp straight from Tally, SAP Business One or your ERP. Book a free workflow review.',
     h1: 'WhatsApp automation connected to Tally and your ERP.',
     answer:
-      'WhatsApp automation sends messages from your business systems without anyone typing them. When an order is saved, goods leave or a payment falls due, the customer gets the right message. Grovix connects WhatsApp to Tally, SAP Business One, spreadsheets or a custom ERP, so the data comes from the records you already keep.',
+      'WhatsApp automation for business sends messages from your own systems without anyone typing them. When an order is saved, goods leave or a payment falls due, the customer gets the right message. Grovix connects WhatsApp to Tally, SAP Business One, spreadsheets or a custom ERP, so the data comes from the records you already keep.',
     flowTitle: 'How a dispatch alert runs',
     flow: [
       { title: 'Dispatch is saved', desc: 'In your ERP, Tally or a sheet.' },
@@ -32,7 +32,7 @@ export const SERVICES = [
     uses: [
       { title: 'Order confirmations', desc: 'The customer sees items, quantities and dates as soon as the order is booked, and can point out a mistake before production starts.' },
       { title: 'Dispatch tracking', desc: 'Vehicle, transporter and challan details go out when the goods do, so fewer people call to ask where the material is.' },
-      { title: 'Payment reminders', desc: 'Due dates are read from the ledger. Reminders go out on your schedule and stop once the payment is entered.' },
+      { title: 'WhatsApp payment reminders', desc: 'Due dates are read from the ledger. Reminders go out on your schedule and stop once the payment is entered.' },
       { title: 'Invoices and documents', desc: 'The GST invoice or delivery challan is attached as a PDF, instead of being downloaded and forwarded by hand.' },
       { title: 'Alerts for your own team', desc: 'A supervisor can be told about low stock, a delayed job or an approval that is waiting.' },
       { title: 'Replies in one place', desc: 'Answers are stored with the order or customer, not left on one employee\'s phone.' },
@@ -48,7 +48,7 @@ export const SERVICES = [
       {
         q: 'Can Tally or SAP Business One send WhatsApp messages?',
         a: [
-          'Yes, through a connector. It watches for new vouchers in Tally, or new documents in SAP Business One, and turns them into messages. Your accounts team keeps working exactly as before.',
+          'Yes, through a connector. A Tally WhatsApp integration watches for new vouchers in Tally and turns them into messages. The same works for new documents in SAP Business One. Your accounts team keeps working exactly as before.',
           'If some of the data lives in Excel or Google Sheets, that can be a source too. The message can combine both, for example an invoice from Tally with a vehicle number from the dispatch sheet.',
         ],
       },
@@ -72,12 +72,12 @@ export const SERVICES = [
   },
   {
     slug: 'tally-integration',
-    updated: '2026-12-19',
+    updated: '2026-12-24',
     name: 'Tally integration',
     title: 'Tally Prime Integration with ERP and Software | Grovix',
     description:
       'Connect Tally Prime to your ERP, dispatch, website or SAP Business One with a two-way sync. No double entry, no replacing Tally. Book a free workflow review.',
-    h1: 'Tally Prime integration with the rest of your software.',
+    h1: 'Tally Prime integration with ERP and other software.',
     answer:
       'Tally integration connects Tally Prime to the other software you use, so a sale, purchase or payment is entered once and appears in both places. Grovix builds two-way connections between Tally and ERPs, dispatch systems, web apps and SAP Business One. Tally remains your book of accounts, and your accountant keeps working in it.',
     flowTitle: 'How an invoice reaches Tally',
@@ -100,7 +100,7 @@ export const SERVICES = [
       {
         q: 'How does Tally Prime connect to other software?',
         a: [
-          'Tally Prime can act as a server and exchange data as XML over HTTP on your network. Other software sends a request, Tally creates or returns the records, and answers with the result.',
+          'Tally Prime can act as a server and exchange data as XML over HTTP on your network. Other software sends a request, Tally creates or returns the records, and answers with the result. This is what people usually mean by Tally API integration.',
           'For this to work, Tally Prime has to be running with the right company loaded. A good connector plans for the times it is closed: entries wait in a queue and are posted when Tally is back.',
         ],
       },
@@ -130,7 +130,7 @@ export const SERVICES = [
   },
   {
     slug: 'sap-business-one-add-ons',
-    updated: '2026-12-19',
+    updated: '2026-12-24',
     name: 'SAP Business One add-ons',
     title: 'SAP Business One Add-ons and Integration | Grovix',
     description:
@@ -151,7 +151,7 @@ export const SERVICES = [
       { title: 'Custom reports', desc: 'The reports your management asks for every week, taken straight from SAP B1 with no Excel work in between.' },
       { title: 'Approval rules', desc: 'Requests go to the right person by amount, branch or item group, and the decision is recorded.' },
       { title: 'Tally and banking links', desc: 'Entries move between SAP B1 and Tally or a payment gateway without retyping.' },
-      { title: 'WhatsApp and email updates', desc: 'Customers and staff are told when a SAP B1 document is created, approved or overdue.' },
+      { title: 'SAP B1 WhatsApp and email updates', desc: 'Customers and staff are told when a SAP B1 document is created, approved or overdue.' },
       { title: 'Mobile access', desc: 'Light apps for field sales and the warehouse that read and write the records they need.' },
     ],
     guide: [
@@ -171,7 +171,7 @@ export const SERVICES = [
       {
         q: 'Add-on, integration or separate app?',
         a: [
-          'Choose an add-on when the people using it already work in SAP B1 all day. Choose an integration when two systems only need to share data. Choose a separate app when the users are drivers, sales staff or customers who should not need a SAP screen, and let it exchange data with SAP B1 in the background.',
+          'Choose an add-on when the people using it already work in SAP B1 all day. Choose an SAP B1 integration when two systems only need to share data. Choose a separate app when the users are drivers, sales staff or customers who should not need a SAP screen, and let it exchange data with SAP B1 in the background.',
         ],
       },
     ],
@@ -187,7 +187,7 @@ export const SERVICES = [
   },
   {
     slug: 'custom-erp-software',
-    updated: '2026-12-19',
+    updated: '2026-12-24',
     name: 'Custom ERP software',
     title: 'Custom ERP Software for Manufacturers and MSMEs | Grovix',
     description:
@@ -238,6 +238,8 @@ export const SERVICES = [
     faqs: [
       { q: 'How much does custom ERP software cost?', a: 'It depends on the number of modules, users and connections to other systems. Starting with one module keeps the first step small. After the free 30-minute workflow review we can tell you which module to begin with and what drives the cost.' },
       { q: 'How long does it take to build an ERP?', a: 'A single module is ready far sooner than a full system, which is why we build in stages. The time depends on how clear the process is and how clean the existing data is. You see a clickable prototype before development starts.' },
+      { q: 'Is an ERP for small business worth it?', a: 'It is when several people need the same live figures and the same order is typed more than once. If one person can manage the work in Excel or Tally, stay with that for now. A small business can begin with one module, such as stock or dispatch.' },
+      { q: 'How do you choose an ERP development company?', a: 'Ask to see a system they have built for work like yours, a written scope before the price, and who will support you after launch. Check that you will own your data and can export it. A good company also tells you when you do not need a custom ERP.' },
       { q: 'Is a custom ERP better than off-the-shelf software?', a: 'Only when your process does not fit the standard product. Off-the-shelf software is quicker to start and suits common needs. A custom ERP suits work that is specific to you, and there is no paying for modules you never open.' },
       { q: 'Can the ERP work with Tally or SAP Business One?', a: 'Yes. The ERP can handle operations while Tally or SAP Business One keeps the accounts. Invoices, receipts and parties are synced between them, so nothing is entered twice.' },
       { q: 'Who trains our staff?', a: 'The engineers who built the system. We train your team at launch, watch how the system is used, fix what gets in the way and keep adding features.' },
@@ -245,14 +247,14 @@ export const SERVICES = [
   },
   {
     slug: 'invoice-ocr-automation',
-    updated: '2026-12-19',
+    updated: '2026-12-24',
     name: 'Invoice OCR automation',
-    title: 'Invoice OCR and PO Matching Automation | Grovix',
+    title: 'Invoice OCR Software with PO Matching | Grovix',
     description:
       'AI reads vendor invoices, checks every line against the purchase order and posts to Tally, SAP Business One or your ERP. Book a free 30-minute workflow review.',
     h1: 'Invoice OCR that checks every line against the PO.',
     answer:
-      'Invoice OCR automation reads a vendor invoice from a scan, photo or PDF and turns it into data your system can use. Grovix goes one step further: each line is checked against its purchase order, differences are flagged for a person, and the approved invoice is posted to Tally, SAP Business One or your ERP.',
+      'Invoice OCR software reads a vendor invoice from a scan, photo or PDF and turns it into data your system can use. Grovix goes one step further: each line is checked against its purchase order, differences are flagged for a person, and the approved invoice is posted to Tally, SAP Business One or your ERP.',
     flowTitle: 'How an invoice is processed',
     flow: [
       { title: 'Invoice intake', desc: 'Email, scan or phone photo.' },
@@ -266,7 +268,7 @@ export const SERVICES = [
       { title: 'Matching the purchase order', desc: 'Prices and quantities are compared line by line, so an overcharge shows up before payment.' },
       { title: 'Catching duplicates', desc: 'The same invoice sent by email and again on paper is spotted by vendor, number and amount.' },
       { title: 'Sending exceptions to a person', desc: 'Only the lines that do not match, or could not be read clearly, need someone to look at them.' },
-      { title: 'Posting the entry', desc: 'Approved invoices become purchase entries in Tally, SAP Business One or your own ERP.' },
+      { title: 'Purchase bill data entry', desc: 'Approved invoices become purchase entries in Tally, SAP Business One or your own ERP.' },
       { title: 'Keeping the document', desc: 'The original file stays linked to the entry, which makes audits and vendor queries quicker.' },
     ],
     guide: [
@@ -295,7 +297,7 @@ export const SERVICES = [
     projectNote: 'Invoices are read, every line is checked against its purchase order, and the result is posted to the ERP.',
     faqs: [
       { q: 'Can it read GST invoices?', a: 'Yes. GSTIN, HSN codes, and CGST, SGST or IGST amounts can be extracted and checked against the taxable value, so a wrong tax split is seen before the entry is made.' },
-      { q: 'Does it work with Tally?', a: 'Yes. The approved invoice is written to Tally Prime as a purchase voucher, with the party, items and tax ledgers matched. Anything without a matching ledger waits for your accountant.' },
+      { q: 'Can it post an invoice to Tally?', a: 'Yes. The approved invoice is written to Tally Prime as a purchase voucher, with the party, items and tax ledgers matched. Anything without a matching ledger waits for your accountant.' },
       { q: 'Does it work with SAP Business One?', a: 'Yes. Purchase orders are read from SAP B1 and approved invoices are posted back through its API, so your team reviews them on the screens they know.' },
       { q: 'What about handwritten or poor-quality bills?', a: 'They can be tried, but they will need more checking. Uncertain fields are marked so a person can confirm them beside the original image. We test with a sample of your real invoices first.' },
       { q: 'Is it worth it for a small number of invoices?', a: 'Not always. If you receive only a few invoices a week, typing them may be fine. It starts to pay off when entry takes hours each week, or when price differences are being missed. We will tell you which it is in the free review.' },
@@ -308,9 +310,9 @@ export const SERVICES = [
     title: 'AI Voice Agent in Hindi, Gujarati and English | Grovix',
     description:
       'An AI voice agent that answers and makes customer calls in English, Hindi and Gujarati, qualifies leads and logs every call. Book a free workflow review.',
-    h1: 'AI voice agents that talk to your customers.',
+    h1: 'AI voice agents in Hindi, Gujarati and English.',
     answer:
-      'An AI voice agent is software that talks to people on the phone in natural speech. It answers incoming calls, makes follow-up calls, asks the questions your team would ask and passes the call to a person when needed. Grovix builds voice agents that speak English, Hindi and Gujarati and write every call into your CRM, ERP or sheet.',
+      'An AI voice agent, or AI calling agent, is software that talks to people on the phone in natural speech. It answers incoming calls, makes follow-up calls, asks the questions your team would ask and passes the call to a person when needed. Grovix builds voice agents that speak English, Hindi and Gujarati and write every call into your CRM, ERP or sheet.',
     flowTitle: 'How an enquiry call runs',
     flow: [
       { title: 'Customer calls', desc: 'The agent picks up, in or out of office hours.' },
@@ -318,7 +320,7 @@ export const SERVICES = [
       { title: 'Staff take over if needed', desc: 'When the caller asks, or the agent is unsure.' },
       { title: 'Call is logged', desc: 'A note in the CRM or sheet, and a WhatsApp message.' },
     ],
-    usesTitle: 'What the voice agent can handle',
+    usesTitle: 'What an AI voice agent can do for your business',
     uses: [
       { title: 'Incoming enquiries', desc: 'The agent answers when a customer calls, including after hours and when every line is busy, so fewer enquiries end as a missed call.' },
       { title: 'Follow-up calls', desc: 'It calls customers on your schedule, for example after an enquiry or a quotation, and notes what they said.' },

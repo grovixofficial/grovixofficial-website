@@ -26,12 +26,12 @@ export const GUIDES = [
     published: '2026-12-24',
     updated: '2026-12-24',
     name: 'Match purchase bills with GSTR-2B',
-    title: 'How to Match Purchase Bills with GSTR-2B, Step by Step',
+    title: 'GSTR-2B Reconciliation with Purchase Register: Steps',
     description:
       'A monthly routine for matching your purchase register with GSTR-2B: what to compare, why bills do not match, and what to do about each kind of mismatch.',
     h1: 'How to match purchase bills with GSTR-2B.',
     answer:
-      'Compare your purchase register with GSTR-2B every month on four things: supplier GSTIN, invoice number, taxable value and tax. Every bill then falls into one of four groups: matched, amounts differ, only in your books, or only on the portal. Fix the last three before you file GSTR-3B.',
+      'GSTR-2B reconciliation means comparing your purchase register with GSTR-2B every month on four things: supplier GSTIN, invoice number, taxable value and tax. Every bill then falls into one of four groups: matched, amounts differ, only in your books, or only on the portal. Fix the last three before you file GSTR-3B.',
   },
   {
     slug: 'when-to-move-from-excel-to-erp',
@@ -83,7 +83,7 @@ export const GUIDES = [
       'Know how much of your material is with each contractor. The simple ledger that answers it, a worked example, the GST time limits and common mistakes.',
     h1: 'How to track material lying with contractors.',
     answer:
-      'Keep one ledger for each contractor, item by item. Balance with the contractor is what you issued, minus what was used in finished work, minus what came back, minus agreed scrap. Write every issue on a challan, record every receipt against it, and count the balance with the contractor each month.',
+      'For job work material tracking, keep one ledger for each contractor, item by item. Balance with the contractor is what you issued, minus what was used in finished work, minus what came back, minus agreed scrap. Write every issue on a challan, record every receipt against it, and count the balance with the contractor each month.',
   },
 ];
 
