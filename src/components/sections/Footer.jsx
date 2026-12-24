@@ -3,6 +3,7 @@ import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { FINE_MOTION, MOTION } from '../../lib/media';
 import { on } from '../../lib/dom';
 import { CONTACT, NAV_LINKS, TALK_LABEL } from '../../config/site';
+import { GUIDES_INDEX, GUIDES_PATH } from '../../config/guides';
 import { SERVICES, servicePath } from '../../config/services';
 import { drawLandscape, drawPixelWordmark, runNightSky } from '../hero/pixelLandscape';
 import { backToTop } from '../common/backToTop';
@@ -158,6 +159,11 @@ const Footer = ({ onOpenContact, home = '' }) => {
                 </a>
               </li>
             ))}
+            <li>
+              <a href={GUIDES_PATH} className={columnLink}>
+                {GUIDES_INDEX.name}
+              </a>
+            </li>
           </ul>
         </div>
 

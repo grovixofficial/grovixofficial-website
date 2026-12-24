@@ -11,16 +11,19 @@
 //   <slug>.html    One per service in src/config/services.js, made from
 //                  service.html. Here React takes over the same markup, so
 //                  the page is readable before any script has loaded.
-import { readFile, writeFile, rm } from 'node:fs/promises';
+//   guides.html and guides/<slug>.html
+//                  The same, from guide.html and src/config/guides.js.
+import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { SERVICES } from '../src/config/services.js';
-import { fillServiceHead } from './serviceHead.mjs';
+import { GUIDES, GUIDES_PATH, guidePath } from '../src/config/guides.js';
+import { fillGuideHead, fillGuidesIndexHead, fillServiceHead } from './pageHead.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = (file) => path.join(root, 'dist', file);
 const serverEntry = path.join(root, 'dist-ssr', 'entry-server.js');
-const { renderHome, renderService } = await import(pathToFileURL(serverEntry).href);
+const { renderGuide, renderGuidesIndex, renderHome, renderService } = await import(pathToFileURL(serverEntry).href);
 
 const EMPTY = '<div id="root"></div>';
 
@@ -50,5 +53,13 @@ for (const service of SERVICES) {
   await writePage(`${service.slug}.html`, fillServiceHead(template, service), renderService(service), '<div id="root">');
 }
 
+const guideTemplate = await readFile(dist('guide.html'), 'utf8');
+await mkdir(dist(GUIDES_PATH), { recursive: true });
+await writePage(`${GUIDES_PATH}.html`, fillGuidesIndexHead(guideTemplate), renderGuidesIndex(), '<div id="root">');
+for (const guide of GUIDES) {
+  await writePage(`${guidePath(guide.slug)}.html`, fillGuideHead(guideTemplate, guide), renderGuide(guide), '<div id="root">');
+}
+
 await rm(dist('service.html'));
+await rm(dist('guide.html'));
 await rm(path.join(root, 'dist-ssr'), { recursive: true, force: true });

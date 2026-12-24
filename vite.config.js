@@ -2,7 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { CONTACT, HOME_UPDATED, SITE_URL } from './site.config.js'
 import { SERVICES, findService, servicePath } from './src/config/services.js'
-import { fillServiceHead } from './scripts/serviceHead.mjs'
+import { GUIDES, GUIDES_PATH, findGuide, guidePath } from './src/config/guides.js'
+import { fillGuideHead, fillGuidesIndexHead, fillServiceHead } from './scripts/pageHead.mjs'
 
 const robots = `User-agent: *
 Allow: /
@@ -15,6 +16,9 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${[
   { path: '/', updated: HOME_UPDATED },
   ...SERVICES.map((service) => ({ path: servicePath(service.slug), updated: service.updated })),
+  // The list changes when a guide does.
+  { path: GUIDES_PATH, updated: GUIDES.map((guide) => guide.updated).sort().at(-1) },
+  ...GUIDES.map((guide) => ({ path: guidePath(guide.slug), updated: guide.updated })),
 ]
   .map(
     (page) => `  <url>
@@ -51,6 +55,10 @@ Phone: ${CONTACT.phone}
 ## Service pages
 
 ${SERVICES.map((service) => `- [${service.name}](${SITE_URL}${servicePath(service.slug)}): ${service.answer}`).join('\n')}
+
+## Guides
+
+${GUIDES.map((guide) => `- [${guide.name}](${SITE_URL}${guidePath(guide.slug)}): ${guide.answer}`).join('\n')}
 
 ## Selected work
 
@@ -95,25 +103,32 @@ const seoFiles = () => ({
   },
 })
 
-// In development each service address shows service.html with that service's
+// The template and head of a service or guide address, or nothing for others.
+const findPage = (url = '') => {
+  const path = url.split('?')[0].replace(/\/$/, '')
+  const service = findService(path.slice(1))
+  if (service) return { template: '/service.html', fill: (html) => fillServiceHead(html, service) }
+  const guide = findGuide(path)
+  if (guide) return { template: '/guide.html', fill: (html) => fillGuideHead(html, guide) }
+  if (path === GUIDES_PATH) return { template: '/guide.html', fill: fillGuidesIndexHead }
+}
+
+// In development each of those addresses shows its template with that page's
 // head, as the build does when it writes dist/<slug>.html.
-const servicePages = () => ({
-  name: 'grovix-service-pages',
+const subPages = () => ({
+  name: 'grovix-sub-pages',
   apply: 'serve',
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
-      const service = findService(req.url.split('?')[0].replace(/^\/|\/$/g, ''))
-      if (service) {
-        req.url = '/service.html'
-      }
+      const page = findPage(req.url)
+      if (page) req.url = page.template
       next()
     })
   },
   transformIndexHtml: {
     order: 'pre',
     handler(html, ctx) {
-      const service = findService((ctx.originalUrl || '').split('?')[0].replace(/^\/|\/$/g, ''))
-      return service ? fillServiceHead(html, service) : html
+      return findPage(ctx.originalUrl)?.fill(html) ?? html
     },
   },
 })
@@ -121,7 +136,7 @@ const servicePages = () => ({
 // The Latin font files each page needs first start downloading with the page.
 // Home opens on the grovix wordmark (Outfit), and its other faces arrive while
 // that plays; preloading them too delays the first paint on phones. Service
-// pages show their text at once, so there it is the headline (Bricolage
+// pages and guides show their text at once, so there it is the headline (Bricolage
 // Grotesque) and the body text (Geist).
 const PRELOAD_HOME = /outfit-latin-wght-normal-[\w-]+\.woff2$/
 const PRELOAD_SERVICE = /(bricolage-grotesque-latin-opsz-normal|geist-latin-wght-normal)-[\w-]+\.woff2$/
@@ -131,7 +146,7 @@ const preloadFonts = () => ({
     order: 'post',
     handler(html, ctx) {
       if (!ctx.bundle) return html
-      const wanted = ctx.path.endsWith('service.html') ? PRELOAD_SERVICE : PRELOAD_HOME
+      const wanted = /(service|guide)\.html$/.test(ctx.path) ? PRELOAD_SERVICE : PRELOAD_HOME
       const tags = Object.keys(ctx.bundle)
         .filter((file) => wanted.test(file))
         .map((file) => `    <link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`)
@@ -142,11 +157,11 @@ const preloadFonts = () => ({
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), seoFiles(), servicePages(), preloadFonts()],
+  plugins: [react(), seoFiles(), subPages(), preloadFonts()],
   build: {
     rolldownOptions: {
-      // The home page, and the template the service pages are made from.
-      input: { main: 'index.html', service: 'service.html' },
+      // The home page, and the templates of the service pages and guides.
+      input: { main: 'index.html', service: 'service.html', guide: 'guide.html' },
       output: {
         // The libraries go in a file of their own. They change far less often
         // than the site's code, so after an update returning visitors download

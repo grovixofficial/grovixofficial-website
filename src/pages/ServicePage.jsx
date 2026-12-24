@@ -1,66 +1,31 @@
-import React, { useEffect } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import React from 'react';
+import { GUIDES, guidePath } from '../config/guides';
 import { PROJECTS } from '../config/projects';
 import { SERVICES, servicePath } from '../config/services';
 import { TESTIMONIALS } from '../config/testimonials';
-import useContactDialog, { loadContactModal } from '../hooks/useContactDialog';
+import Breadcrumb from '../components/common/Breadcrumb';
 import CoverImage from '../components/common/CoverImage';
+import FaqList from '../components/common/FaqList';
+import PillLinks from '../components/common/PillLinks';
 import Section from '../components/common/Section';
+import SubPage, { HOME } from '../components/common/SubPage';
 import TalkButton from '../components/common/TalkButton';
-import CTASection from '../components/sections/CTASection';
-import Footer from '../components/sections/Footer';
-import Header from '../components/sections/Header';
-import MobileMenu from '../components/sections/MobileMenu';
 
-const HOME = '/';
-
-/**
- * One service, on its own address (config/services.js has the words).
- *
- * These pages are mostly reached from a search result, so the text is in the
- * HTML and shows at once: no opening sequence, no smooth-scroll library and
- * nothing hidden until a script runs.
- */
+/** One service, on its own address (config/services.js has the words). */
 const ServicePage = ({ service }) => {
-  const { openContact, contactDialog } = useContactDialog();
   const project = PROJECTS.find((item) => item.id === service.project);
   const quote = TESTIMONIALS.find((item) => item.id === service.quote);
   const others = SERVICES.filter((item) => item.slug !== service.slug);
 
-  // Have the form ready by the time someone reaches for it.
-  useEffect(() => {
-    const timer = setTimeout(loadContactModal, 2500);
-    return () => clearTimeout(timer);
-  }, []);
+  const guides = GUIDES.filter((item) => item.service === service.slug);
 
   return (
-    <div className="surface-light relative min-h-[100dvh] overflow-x-clip">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-
-      <Header onOpenContact={openContact} home={HOME} />
-      <MobileMenu onOpenContact={openContact} home={HOME} />
-
-      <div aria-hidden="true" className="guide-line left-[calc((100vw-1240px)/2)]" />
-      <div aria-hidden="true" className="guide-line right-[calc((100vw-1240px)/2)]" />
-
-      <main id="main-content">
+    <SubPage>
+      {(openContact) => (
+        <>
         <Section surface="dark" className="pb-32 pt-24 lg:pb-52 lg:pt-28">
           <div className="container-page">
-            <nav aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-2 text-sm text-muted">
-                <li>
-                  <a href={HOME} className="link-line hover:text-ink">
-                    Home
-                  </a>
-                </li>
-                <li aria-hidden="true">/</li>
-                <li aria-current="page" className="text-ink">
-                  {service.name}
-                </li>
-              </ol>
-            </nav>
+            <Breadcrumb links={[{ name: 'Home', href: HOME }]} current={service.name} />
 
             <div className="mt-8 grid grid-cols-1 gap-14 lg:mt-12 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
@@ -153,42 +118,27 @@ const ServicePage = ({ service }) => {
         <Section curve="right" className="pb-36 pt-16 lg:pb-56 lg:pt-24">
           <div className="container-page">
             <h2 className="h-section max-w-[18ch]">Questions about {lowerFirst(service.name)}.</h2>
-            <dl className="mt-10 max-w-[760px] lg:mt-14">
-              {service.faqs.map((faq) => (
-                <div key={faq.q} className="border-t border-line py-7 last:pb-0">
-                  <dt>
-                    <h3 className="font-display text-xl font-semibold leading-snug tracking-[-0.015em] text-ink">{faq.q}</h3>
-                  </dt>
-                  <dd className="mt-3 max-w-[65ch] text-base leading-relaxed text-muted">{faq.a}</dd>
-                </div>
-              ))}
-            </dl>
+            <FaqList faqs={service.faqs} />
+
+            {guides.length > 0 && (
+              <>
+                <h2 className="mt-20 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl lg:mt-28">
+                  Guides
+                </h2>
+                <PillLinks links={guides.map((item) => ({ name: item.name, href: guidePath(item.slug) }))} />
+              </>
+            )}
 
             <h2 className="mt-20 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl lg:mt-28">
               Other things we build
             </h2>
-            <ul className="mt-6 flex flex-wrap gap-2.5">
-              {others.map((item) => (
-                <li key={item.slug}>
-                  <a
-                    href={servicePath(item.slug)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2.5 text-[15px] font-medium text-ink transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-ink/40"
-                  >
-                    {item.name}
-                    <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <PillLinks links={others.map((item) => ({ name: item.name, href: servicePath(item.slug) }))} />
           </div>
         </Section>
 
-        <CTASection onOpenContact={openContact} />
-      </main>
-
-      <Footer onOpenContact={openContact} home={HOME} />
-      {contactDialog}
-    </div>
+        </>
+      )}
+    </SubPage>
   );
 };
 
