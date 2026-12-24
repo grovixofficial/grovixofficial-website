@@ -76,3 +76,7 @@ Thumbs.db
 *.tmp
 *.temp
 scratch
+
+# Private working notes: kept on this computer, not on GitHub
+DESIGN*.md
+GOOGLE_SHEETS_SETUP.md
