@@ -1,10 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { CONTACT, SITE_URL } from './site.config.js'
+import { CONTACT, HOME_UPDATED, SITE_URL } from './site.config.js'
 import { SERVICES, findService, servicePath } from './src/config/services.js'
 import { fillServiceHead } from './scripts/serviceHead.mjs'
-
-const today = new Date().toISOString().slice(0, 10)
 
 const robots = `User-agent: *
 Allow: /
@@ -14,11 +12,14 @@ Sitemap: ${SITE_URL}/sitemap.xml
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', ...SERVICES.map((service) => servicePath(service.slug))]
+${[
+  { path: '/', updated: HOME_UPDATED },
+  ...SERVICES.map((service) => ({ path: servicePath(service.slug), updated: service.updated })),
+]
   .map(
     (page) => `  <url>
-    <loc>${SITE_URL}${page}</loc>
-    <lastmod>${today}</lastmod>
+    <loc>${SITE_URL}${page.path}</loc>
+    <lastmod>${page.updated}</lastmod>
   </url>`
   )
   .join('\n')}
@@ -73,7 +74,7 @@ ${SERVICES.map((service) => `- [${service.name}](${SITE_URL}${servicePath(servic
 - What happens after launch? Grovix trains the staff, monitors the system and keeps adding features.
 `
 
-// Fills in %SITE_URL%, %SITE_HOST%, %EMAIL% and %PHONE% in index.html and writes the
+// Fills in %SITE_URL%, %SITE_HOST%, %HOME_UPDATED%, %EMAIL% and %PHONE% in index.html and writes the
 // crawler files next to it.
 const seoFiles = () => ({
   name: 'grovix-seo-files',
@@ -81,6 +82,7 @@ const seoFiles = () => ({
     html
       .replaceAll('%SITE_URL%', SITE_URL)
       .replaceAll('%SITE_HOST%', new URL(SITE_URL).host)
+      .replaceAll('%HOME_UPDATED%', HOME_UPDATED)
       .replaceAll('%EMAIL%', CONTACT.email)
       .replaceAll('%PHONE%', CONTACT.phoneDial),
   generateBundle(options) {

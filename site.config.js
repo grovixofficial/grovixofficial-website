@@ -12,3 +12,7 @@ export const CONTACT = {
   phone: '+91 98750 03040',
   phoneDial: '+919875003040',
 };
+
+// The day the home page's words last changed, for its structured data and
+// sitemap.xml. The service pages keep theirs in src/config/services.js.
+export const HOME_UPDATED = '2026-12-19';

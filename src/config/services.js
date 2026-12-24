@@ -6,10 +6,14 @@
  * vite.config.js and scripts/prerender.mjs read this file in Node, so it holds
  * plain data only: no image or component imports. `project` is an id from
  * projects.js and `quote` an id from testimonials.js.
+ *
+ * `updated` is the day the page's words last changed. It goes into the
+ * structured data and sitemap.xml, so change it only when the content does.
  */
 export const SERVICES = [
   {
     slug: 'whatsapp-automation',
+    updated: '2026-12-19',
     name: 'WhatsApp automation',
     title: 'WhatsApp Automation for Tally, SAP B1 and ERP | Grovix',
     description:
@@ -68,6 +72,7 @@ export const SERVICES = [
   },
   {
     slug: 'tally-integration',
+    updated: '2026-12-19',
     name: 'Tally integration',
     title: 'Tally Prime Integration with ERP and Software | Grovix',
     description:
@@ -125,6 +130,7 @@ export const SERVICES = [
   },
   {
     slug: 'sap-business-one-add-ons',
+    updated: '2026-12-19',
     name: 'SAP Business One add-ons',
     title: 'SAP Business One Add-ons and Integration | Grovix',
     description:
@@ -181,6 +187,7 @@ export const SERVICES = [
   },
   {
     slug: 'custom-erp-software',
+    updated: '2026-12-19',
     name: 'Custom ERP software',
     title: 'Custom ERP Software for Manufacturers and MSMEs | Grovix',
     description:
@@ -238,6 +245,7 @@ export const SERVICES = [
   },
   {
     slug: 'invoice-ocr-automation',
+    updated: '2026-12-19',
     name: 'Invoice OCR automation',
     title: 'Invoice OCR and PO Matching Automation | Grovix',
     description:

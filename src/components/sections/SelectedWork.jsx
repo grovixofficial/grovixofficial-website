@@ -5,6 +5,7 @@ import { FINE_MOTION, LG_UP, MD_UP, MOTION } from '../../lib/media';
 import { scrollToTarget } from '../../lib/scroll';
 import { on } from '../../lib/dom';
 import { PROJECTS as projects } from '../../config/projects';
+import CoverImage from '../common/CoverImage';
 
 // Flight plan, in timeline seconds (the timeline is scrubbed by scroll, so
 // these are proportions, not real time).
@@ -253,7 +254,7 @@ const SelectedWork = () => {
                     <article className={`work-card ${isFlipped ? 'is-flipped' : ''}`}>
                       <div className={`work-face work-front ${project.tone}`} inert={isFlipped}>
                         <div className="work-cover">
-                          <img src={project.cover} alt={project.alt} width="1200" height="900" loading="lazy" decoding="async" />
+                          <CoverImage project={project} sizes="(min-width: 768px) 22rem, 82vw" loading="lazy" />
                         </div>
                         <div className="work-info">
                           <p className="text-[13px] font-medium text-muted">{project.category}</p>

@@ -128,7 +128,7 @@ const ServicesSection = () => {
                 tabIndex={i === active ? 0 : -1}
                 onClick={() => setActive(i)}
                 className={`group/tab flex items-center gap-4 py-1.5 text-left font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.03em] transition-[color,transform] duration-300 sm:text-4xl lg:text-5xl ${
-                  i === active ? 'text-ink' : 'text-ink/45 hover:translate-x-1.5 hover:text-ink/80'
+                  i === active ? 'text-ink' : 'text-ink/55 hover:translate-x-1.5 hover:text-ink/80'
                 }`}
               >
                 <span

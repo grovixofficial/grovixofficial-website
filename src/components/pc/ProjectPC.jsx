@@ -4,6 +4,7 @@ import { gsap } from '../../lib/gsap';
 import { prefersStill } from '../../lib/media';
 import { PROJECTS } from '../../config/projects';
 import { METAL } from '../hero/DeskScene';
+import CoverImage from '../common/CoverImage';
 import useEscapeKey from '../../hooks/useEscapeKey';
 import useScrollLock from '../../hooks/useScrollLock';
 import { PERIODS, Segmented, Switch } from './ui';
@@ -386,12 +387,10 @@ const Computer = ({ onClose, getOrigin }) => {
                             className="pc-tile group grid w-full grid-cols-[5.5rem_1fr] items-center gap-3.5 rounded-2xl border border-line bg-surface p-2.5 text-left transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-accent-ink/60 sm:grid-cols-1 sm:items-stretch sm:p-3"
                           >
                             <span className="block aspect-square overflow-hidden rounded-xl bg-sunken sm:aspect-[16/8] lg:aspect-[4/3]">
-                              <img
-                                src={p.cover}
+                              <CoverImage
+                                project={p}
                                 alt=""
-                                width="1200"
-                                height="900"
-                                decoding="async"
+                                sizes="(min-width: 640px) 22rem, 6rem"
                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                               />
                             </span>

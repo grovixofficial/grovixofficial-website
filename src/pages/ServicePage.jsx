@@ -4,6 +4,7 @@ import { PROJECTS } from '../config/projects';
 import { SERVICES, servicePath } from '../config/services';
 import { TESTIMONIALS } from '../config/testimonials';
 import useContactDialog, { loadContactModal } from '../hooks/useContactDialog';
+import CoverImage from '../components/common/CoverImage';
 import Section from '../components/common/Section';
 import TalkButton from '../components/common/TalkButton';
 import CTASection from '../components/sections/CTASection';
@@ -122,13 +123,10 @@ const ServicePage = ({ service }) => {
 
         <Section surface="accent" curve="left" className="pb-36 pt-16 lg:pb-56 lg:pt-24">
           <div className="container-page grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <img
-              src={project.cover}
-              alt={project.alt}
-              width="1200"
-              height="900"
+            <CoverImage
+              project={project}
+              sizes="(min-width: 1240px) 700px, (min-width: 1024px) 56vw, 92vw"
               loading="lazy"
-              decoding="async"
               className="aspect-[4/3] w-full rounded-2xl object-cover lg:col-span-7"
             />
             <div className="lg:col-span-5">

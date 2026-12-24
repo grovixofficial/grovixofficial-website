@@ -18,6 +18,7 @@ const schema = (service, url) => ({
       name: service.title,
       description: service.description,
       inLanguage: 'en',
+      dateModified: service.updated,
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${url}#service` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
@@ -29,6 +30,7 @@ const schema = (service, url) => ({
       serviceType: service.name,
       description: service.answer,
       url,
+      audience: { '@type': 'BusinessAudience', audienceType: 'Small and medium-sized businesses' },
       provider: {
         '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
