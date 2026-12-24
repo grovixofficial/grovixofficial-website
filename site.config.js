@@ -15,4 +15,4 @@ export const CONTACT = {
 
 // The day the home page's words last changed, for its structured data and
 // sitemap.xml. The service pages keep theirs in src/config/services.js.
-export const HOME_UPDATED = '2026-12-19';
+export const HOME_UPDATED = '2026-12-24';

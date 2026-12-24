@@ -41,6 +41,7 @@ Phone: ${CONTACT.phone}
 - AI Automation: document OCR, invoice extraction and email parsing.
 - Business Automation: trigger-based workflows across spreadsheets, databases and accounts.
 - WhatsApp Automation: order confirmations, dispatch tracking and payment reminders.
+- AI Voice Agents: answer and make customer calls in English, Hindi and Gujarati.
 - SAP Business One (SAP B1) Add-ons: add-on modules, custom reports and integrations for SAP B1.
 - API and System Integration: Tally, payment gateways and SAP B1 kept in sync.
 - Business Dashboards: sales, dispatches and stock in one live view.
@@ -57,6 +58,7 @@ ${SERVICES.map((service) => `- [${service.name}](${SITE_URL}${servicePath(servic
 - BillGenie: cloud ERP for MSMEs with GST invoices, BOM manufacturing and double-entry ledgers. Built with React, Node.js, MongoDB and REST APIs.
 - Logistics and Tally Prime bridge: dispatch, GST billing and accounts with a two-way sync to Tally Prime. Built with TypeScript, FastAPI, PostgreSQL and Tally XML.
 - Invoice extraction and PO intake: AI reads vendor invoices and checks every line against its purchase order. Built with Python, FastAPI, document OCR and the SAP B1 API.
+- Voice agent for customer calls: answers and makes customer calls in English, Hindi and Gujarati, and qualifies leads. Built with Python, Node.js, Gemini AI and OpenAI.
 
 ## How a project runs
 

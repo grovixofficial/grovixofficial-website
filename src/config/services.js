@@ -301,6 +301,64 @@ export const SERVICES = [
       { q: 'Is it worth it for a small number of invoices?', a: 'Not always. If you receive only a few invoices a week, typing them may be fine. It starts to pay off when entry takes hours each week, or when price differences are being missed. We will tell you which it is in the free review.' },
     ],
   },
+  {
+    slug: 'ai-voice-agent',
+    updated: '2026-12-24',
+    name: 'AI voice agents',
+    title: 'AI Voice Agent in Hindi, Gujarati and English | Grovix',
+    description:
+      'An AI voice agent that answers and makes customer calls in English, Hindi and Gujarati, qualifies leads and logs every call. Book a free workflow review.',
+    h1: 'AI voice agents that talk to your customers.',
+    answer:
+      'An AI voice agent is software that talks to people on the phone in natural speech. It answers incoming calls, makes follow-up calls, asks the questions your team would ask and passes the call to a person when needed. Grovix builds voice agents that speak English, Hindi and Gujarati and write every call into your CRM, ERP or sheet.',
+    flowTitle: 'How an enquiry call runs',
+    flow: [
+      { title: 'Customer calls', desc: 'The agent picks up, in or out of office hours.' },
+      { title: 'Questions are asked', desc: 'What they need, how much and by when.' },
+      { title: 'Staff take over if needed', desc: 'When the caller asks, or the agent is unsure.' },
+      { title: 'Call is logged', desc: 'A note in the CRM or sheet, and a WhatsApp message.' },
+    ],
+    usesTitle: 'What the voice agent can handle',
+    uses: [
+      { title: 'Incoming enquiries', desc: 'The agent answers when a customer calls, including after hours and when every line is busy, so fewer enquiries end as a missed call.' },
+      { title: 'Follow-up calls', desc: 'It calls customers on your schedule, for example after an enquiry or a quotation, and notes what they said.' },
+      { title: 'Lead qualification', desc: 'It asks about the requirement, the quantity and the timing, so your sales team starts with the people who are ready to talk.' },
+      { title: 'Handover to your team', desc: 'When a caller asks for a person, or the agent is not sure of the answer, the call is passed to your staff.' },
+      { title: 'Notes in your CRM or ERP', desc: 'Each call ends with a short summary and its result, saved against the customer or as a row in a Google Sheet.' },
+      { title: 'WhatsApp after the call', desc: 'The customer or your team gets a WhatsApp message with what was discussed, so nothing depends on memory.' },
+    ],
+    guide: [
+      {
+        q: 'How does an AI voice agent work?',
+        a: [
+          'The agent is connected to a phone number. It turns the caller\'s speech into text, a language model works out the reply from your script and your business data, and a synthetic voice says it. Newer models listen and speak in one step, which shortens the pause before the answer.',
+          'What it may say is set by you: the questions to ask, the answers it is allowed to give, and the point at which it must hand over. It is told not to quote prices or make promises that are outside its instructions, and we test for that before it takes live calls.',
+        ],
+      },
+      {
+        q: 'Voice agent or IVR menu?',
+        a: [
+          'An IVR makes the caller listen to a list and press a key. A voice agent lets them say what they want in their own words, and it can ask a question back. That suits callers who would otherwise hang up at “press 1 for sales”.',
+          'An IVR is still fine when there are only two or three fixed choices. A voice agent earns its place when callers need to explain something, or when the same questions are asked many times a day.',
+        ],
+      },
+      {
+        q: 'Which calls should you give it first?',
+        a: [
+          'Start with the calls that follow the same pattern every time: the first response to a new enquiry, or the follow-up after a quotation. Keep complaints and negotiations with your staff. Once the first flow works on real calls, the next one reuses the same number, voice and connections.',
+        ],
+      },
+    ],
+    project: 'voice',
+    projectNote: 'This agent answers and places customer calls in English, Hindi and Gujarati, qualifies the lead, and leaves a note in the CRM with a WhatsApp message to follow.',
+    faqs: [
+      { q: 'How much does an AI voice agent cost?', a: 'There are two parts: building the agent, and the running cost of each call, which covers the phone line and the AI model and grows with the minutes used. The build depends on how many call flows you need and which systems they read from and write to. We go through both in the free 30-minute workflow review.' },
+      { q: 'Which languages can the voice agent speak?', a: 'English, Hindi and Gujarati. Callers often mix languages in one sentence, so we test the agent on the way your customers really speak before it takes live calls.' },
+      { q: 'Will callers know they are talking to an AI?', a: 'We recommend that the agent says so at the start of the call. People are more patient with it when they know, and they can ask for a person at any point.' },
+      { q: 'What happens when the agent does not understand?', a: 'It asks once more, and if it is still unsure it passes the call to your staff. Noisy lines and unusual requests do happen, which is why the handover is part of the design from the first day and not an afterthought.' },
+      { q: 'Does it work with our CRM, ERP or Google Sheets?', a: 'Yes. At the end of each call the agent writes the result back: a note on the customer in your CRM or ERP, or a new row in a Google Sheet. A WhatsApp message can follow from the same record.' },
+    ],
+  },
 ];
 
 export const servicePath = (slug) => `/${slug}`;

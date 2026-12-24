@@ -25,6 +25,11 @@ const groups = [
         desc: 'Order confirmations, dispatch tracking and payment reminders.',
         page: 'whatsapp-automation',
       },
+      {
+        title: 'AI Voice Agents',
+        desc: 'Answer and make customer calls in English, Hindi and Gujarati.',
+        page: 'ai-voice-agent',
+      },
     ],
   },
   {
@@ -75,8 +80,8 @@ const groups = [
 /**
  * Three groups of services. The group names are large tabs on the left; the
  * list on the right ticks itself off each time you switch. Every group's list
- * is in the page (the closed ones hidden), so search engines read all ten
- * services, not only the open group.
+ * is in the page (the closed ones hidden), so search engines read every
+ * service, not only the open group.
  */
 const ServicesSection = () => {
   const [active, setActive] = useState(0);

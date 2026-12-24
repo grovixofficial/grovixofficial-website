@@ -35,7 +35,7 @@ const REST = [-3, 2.5, -2, 3];
  * Selected work.
  *
  *   - Wide screens: the section is tall and its stage sticks to the viewport.
- *     Scrolling flies the four project cards across it, right to left, over
+ *     Scrolling flies the project cards across it, right to left, over
  *     one very large word. Hovering a card straightens and lifts it.
  *   - Phones: the stage sticks too, and scrolling deals the cards onto a
  *     pile, each landing over the last. Only the top card takes taps.
@@ -227,7 +227,13 @@ const SelectedWork = () => {
   );
 
   return (
-    <section ref={sectionRef} id="work" data-surface="light" className="work-section surface-light relative z-10">
+    <section
+      ref={sectionRef}
+      id="work"
+      data-surface="light"
+      className="work-section surface-light relative z-10"
+      style={{ '--cards': projects.length }}
+    >
       <div className="work-pin">
         <div className="container-page">
           <h2 data-split className="h-section relative max-w-[16ch]">

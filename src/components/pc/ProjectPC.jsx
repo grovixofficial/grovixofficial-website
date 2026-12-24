@@ -17,8 +17,8 @@ import Invoice, { PANELS as invoicePanels } from './dashboards/Invoice';
  * The computer on the desk in the hero, opened up.
  *
  * Opening: the display lifts off the desk and grows towards the visitor (its
- * screen starts exactly over the one in the hero), boots, and shows the four
- * projects as apps. Each app is a working dashboard on sample data, and its
+ * screen starts exactly over the one in the hero), boots, and shows the
+ * projects that have a dashboard as apps. Each app is a working dashboard on sample data, and its
  * Customize panel shows, hides and reorders panels and switches the screen
  * between light and dark. Those choices are kept on this device.
  *
@@ -32,6 +32,8 @@ const APPS = {
   tally: { Dashboard: Tally, panels: tallyPanels },
   invoice: { Dashboard: Invoice, panels: invoicePanels },
 };
+// A project without a dashboard here is left off this screen.
+const OPENABLE = PROJECTS.filter((p) => APPS[p.id]);
 
 // ---------------------------------------------------------------------------
 // Saved choices, per app.
@@ -361,7 +363,7 @@ const Computer = ({ onClose, getOrigin }) => {
                 </div>
               )}
 
-              {/* Home: the four projects */}
+              {/* Home: the projects that open */}
               {stage === 'home' && (
                 <div
                   inert={appId ? true : undefined}
@@ -376,7 +378,7 @@ const Computer = ({ onClose, getOrigin }) => {
                       Open one and use it. Change what it shows with Customize. Everything inside runs on sample data.
                     </p>
                     <ul className="mt-5 grid gap-3 sm:mt-7 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-                      {PROJECTS.map((p, i) => (
+                      {OPENABLE.map((p, i) => (
                         <li key={p.id} className="pc-rise" style={{ '--i': i + 2 }}>
                           <button
                             type="button"

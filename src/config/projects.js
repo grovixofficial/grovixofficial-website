@@ -14,17 +14,22 @@ import tally1024 from '../assets/work/tally-1024.webp';
 import invoice640 from '../assets/work/invoice-640.webp';
 import invoice960 from '../assets/work/invoice-960.webp';
 import invoice1024 from '../assets/work/invoice-1024.webp';
+import voiceCover from '../assets/work/voice.jpg';
+import voice640 from '../assets/work/voice-640.webp';
+import voice960 from '../assets/work/voice-960.webp';
+import voice1024 from '../assets/work/voice-1024.webp';
 
 // The same covers as WebP at a few widths, for <img srcset>.
 const widths = (files) => Object.entries(files).map(([w, url]) => `${url} ${w}w`).join(', ');
 
 /**
- * The four systems shown on the page. The work cards (SelectedWork) and the
- * computer on the desk in the hero (components/pc) both read this list.
+ * The systems shown on the page. The work cards (SelectedWork) read this
+ * list, and so does the computer on the desk in the hero (components/pc),
+ * which opens the ones it has a dashboard for.
  *
  * The covers show what each system does. Neeta is a real screenshot of the
  * client's ERP (user name and an expired-key banner removed). BillGenie,
- * Tally and invoice are generated device mockups whose screens are
+ * Tally, invoice and voice are generated device mockups whose screens are
  * placeholder UI, not the real software.
  */
 export const PROJECTS = [
@@ -75,5 +80,17 @@ export const PROJECTS = [
     desc: 'AI reads vendor invoices and checks every line against its purchase order.',
     pipeline: ['Invoice intake', 'OCR extraction', 'PO reconciliation', 'ERP posting'],
     tech: ['Python', 'FastAPI', 'Document OCR', 'SAP B1 API'],
+  },
+  {
+    id: 'voice',
+    category: 'AI voice agent',
+    title: 'Voice agent for customer calls',
+    tone: 'surface-accent',
+    cover: voiceCover,
+    coverSet: widths({ 640: voice640, 960: voice960, 1024: voice1024 }),
+    alt: 'Phone on a voice call showing a sound wave, linked to a checklist of call results',
+    desc: 'Answers and makes customer calls in English, Hindi and Gujarati, and qualifies leads.',
+    pipeline: ['Call answered or placed', 'Lead questions asked', 'Staff handover if needed', 'CRM note and WhatsApp'],
+    tech: ['Python', 'Node.js', 'Gemini AI', 'OpenAI'],
   },
 ];

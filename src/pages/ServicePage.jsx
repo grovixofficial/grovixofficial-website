@@ -194,7 +194,7 @@ const ServicePage = ({ service }) => {
 
 // "Tally integration" reads the same mid-sentence; "Custom ERP software" does not.
 function lowerFirst(name) {
-  return /^(Tally|SAP|WhatsApp)/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
+  return /^(Tally|SAP|WhatsApp|AI)/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
 }
 
 export default ServicePage;

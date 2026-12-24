@@ -1,6 +1,8 @@
 /* The project cards (SelectedWork.jsx). */
 @layer components {
-  /* Selected work: four project cards.
+  /* Selected work: the project cards. SelectedWork sets --cards to how many
+     there are, and the tall sections below grow with it, so each card gets
+     the same share of scroll however long the list is.
      Base (narrow, and reduced motion at any width): upright cards in a row;
      on narrow screens the row swipes sideways.
      Wide with motion: the section is tall, .work-pin sticks to the viewport
@@ -251,13 +253,24 @@
       padding-block: 7rem;
     }
 
-    /* Reduced motion: four upright cards side by side. */
+    /* Reduced motion: the cards upright, side by side. */
     .work-track {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
       margin: 4rem 0 0;
       padding: 0 0 5.5rem;
       overflow: visible;
+    }
+  }
+
+  /* Reduced motion on a narrower desktop: the cards would be too thin side by
+     side, so the row swipes as it does on a tablet. */
+  @media (min-width: 1024px) and (max-width: 1279px) and (prefers-reduced-motion: reduce) {
+    .work-track {
+      display: flex;
+      margin-inline: calc(var(--edge) * -1);
+      padding-inline: var(--edge);
+      overflow-x: auto;
     }
   }
 
@@ -266,7 +279,8 @@
        tilted cards; still under the header (40). */
     .work-section {
       z-index: 31;
-      height: 300vh;
+      /* 300vh for four cards. */
+      height: calc(73vh + var(--cards) * 56.75vh);
     }
 
     .work-pin {
@@ -326,8 +340,9 @@
      the browser's address bar slides away. */
   @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
     .work-section {
-      height: 300vh;
-      height: 300svh;
+      /* 300vh for four cards. */
+      height: calc(77.8vh + var(--cards) * 55.55vh);
+      height: calc(77.8svh + var(--cards) * 55.55svh);
     }
 
     .work-pin {
